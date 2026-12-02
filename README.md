@@ -46,6 +46,8 @@ Murders peaked in 1991 (500). 2018 is the record-low clearance year (39.9%), and
 
 *Side note (tested after the result, not pre-registered):* the idea that bad times mean fewer murders, and so easier clearance, does not hold. High-unemployment years averaged **239** murders versus **200** in low-unemployment years, yet had higher clearance (65.2% vs 59.6%), because both move with the time trend. Details are in the writeup's "Side notes" section and `reports/factor_side_checks.csv`.
 
+**6. The published case details can't predict which murders stay unsolved (Week 13).** Three models trained on the city feed (weapon, premise, location, division, date, complainant sex and race) reach a test accuracy of 0.52-0.55 against a 0.526 "always guess solved" baseline, a gain within the margin of error. The strongest national predictors (victim-offender relationship, circumstances) aren't published for Dallas. The Washington Post file couldn't be used at all: victim age, sex and race are "Unknown" for every Dallas case. See `reports/model_notes.md`.
+
 ## Setup
 
 ```
@@ -170,3 +172,28 @@ The hypothesis is not supported: both slopes are positive, the opposite of what 
 
 - **Clearance** = FBI "cleared" (arrest **or** exceptional) / reported, from `dallas_series.csv`.
 - **Unemployment** = annual unemployment rate (%) for the Dallas-Fort Worth-Arlington metro area, not seasonally adjusted (BLS LAUS via FRED, `LAUMT481910000000003A`).
+
+## Week 13: The Model (which cases stay unsolved?)
+
+### Rebuild (after `src.fetch_city`; `src.get_data` for the WaPo check)
+
+```
+.venv/bin/python -m src.predict   # 3 models -> reports/feature_importances.csv, model_scores.csv, logistic_coefficients.csv, model_data_checks.csv
+.venv/bin/python -m pytest
+```
+
+### Data and target
+
+- **Source:** `data/case.db` (city feed, 2014-now), the supplement's Option B. Option A (Washington Post) was impossible for Dallas: victim age, sex and race are "Unknown" for all 1,567 cases.
+- **Unsolved** = city `status` is Open or Suspended. **Solved** = Clear by Arrest, Clear by Exceptional Arrest, or Closed/Cleared. `status` and `ucr_disp` are never features.
+- **Split:** 75/25, `random_state=42`. Quote test scores only, next to the baseline.
+
+### Results
+
+| Model | Train | Test | Baseline |
+|---|---|---|---|
+| Logistic regression | 0.604 | 0.526 | 0.526 |
+| Decision tree (depth 4) | 0.571 | 0.550 | 0.526 |
+| Neural network | 0.969 | 0.522 | 0.526 |
+
+None beats the baseline by more than the margin of error (about 2.9 points on 289 test cases). The three "associated with" sentences, limitations and the cross-examination responses are in `reports/model_notes.md`.

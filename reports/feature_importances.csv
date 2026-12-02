@@ -1,0 +1,32 @@
+feature,importance
+lat,0.365103486910633
+lon,0.18720440609771966
+premise_Outdoor Area Public/Private,0.1063192526511883
+race_White,0.10305231259706443
+weapon_Unknown,0.09792273370661814
+premise_Parking Lot (All Others),0.08523731017006046
+premise_Parking (Business),0.03893682202356432
+month,0.016223675843151812
+division_Other (rare),0.0
+division_SOUTHEAST,0.0
+division_SOUTH CENTRAL,0.0
+year,0.0
+division_NORTH CENTRAL,0.0
+division_NORTHEAST,0.0
+division_NORTHWEST,0.0
+premise_Other,0.0
+"premise_Highway, Street, Alley ETC",0.0
+premise_Apartment Residence,0.0
+premise_Apartment Parking Lot,0.0
+division_SOUTHWEST,0.0
+weapon_Handgun,0.0
+premise_Single Family Residence - Occupied,0.0
+premise_Other (rare),0.0
+weapon_Other (rare),0.0
+weapon_Other,0.0
+weapon_Rifle,0.0
+weapon_Other Cutting Stabbing Inst.,0.0
+sex_Male,0.0
+sex_Other (rare),0.0
+race_Hispanic or Latino,0.0
+race_Other (rare),0.0

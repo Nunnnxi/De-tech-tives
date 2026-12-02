@@ -1,0 +1,11 @@
+check,value,note
+wapo_dallas rows,1567.0,"Washington Post, 2007-2017"
+wapo victim_age unknown share,1.0,"1.0 = unknown for every Dallas case, so unusable"
+wapo victim_sex unknown share,1.0,"1.0 = unknown for every Dallas case, so unusable"
+wapo victim_race unknown share,1.0,"1.0 = unknown for every Dallas case, so unusable"
+case.db rows,1168.0,city feed murders
+rows with known status,1168.0,
+rows modeled,1153.0,missing lat/lon or month dropped
+features,31.0,after one-hot encoding
+unsolved share,0.4805,unsolved = status Open or Suspended
+test rows,289.0,"test_size=0.25, random_state=42"
