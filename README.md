@@ -197,3 +197,30 @@ The hypothesis is not supported: both slopes are positive, the opposite of what 
 | Neural network | 0.969 | 0.522 | 0.526 |
 
 None beats the baseline by more than the margin of error (about 2.9 points on 289 test cases). The three "associated with" sentences, limitations and the cross-examination responses are in `reports/model_notes.md`.
+
+## Week 14: The Dashboard, "Closing the Gap"
+
+### Run it
+
+```
+.venv/bin/pip install -r requirements.txt
+.venv/bin/streamlit run src/app.py      # opens http://localhost:8501
+```
+
+Run from the repo root. Windows: `.venv\Scripts\streamlit run src\app.py`.
+
+### Tabs
+
+| Tab | Shows | Reads |
+|---|---|---|
+| Series | clearance 1965-2025 with a year slider, totals, the 2017/2018 suspicious-year note, CSV download | `reports/dallas_series.csv` |
+| Map | the Week 10 case map | `reports/dallas_map.html` |
+| What-If | counterfactual clearance slider + the required honesty caption | `reports/dallas_series.csv` |
+| Model | Week 13 accuracy vs baseline, top-10 importances, model notes | `reports/model_scores.csv`, `feature_importances.csv`, `model_notes.md` |
+| Methodology | the three definitions, the city-vs-FBI reporting gap, the factor result and writeup | `reports/dallas_city_vs_fbi.csv`, `factor_results.csv`, `factor_writeup.md` |
+
+### Design decisions
+
+- **The app reads only `reports/`.** It calls no API and does not need `data/case.db` or any token, so it runs on a fresh clone as long as `reports/` is there (it is committed). If a file is missing, the tab says which `python -m src...` script rebuilds it instead of crashing.
+- **Nothing is copy-pasted.** File paths are imported from the `src` modules that write them (`src.series`, `src.casemap`, `src.queries`, `src.factor`, `src.predict`).
+- **The What-If caption** says it is a model, treats the rate as a dial, and describes outcomes, not effort.
