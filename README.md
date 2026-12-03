@@ -229,6 +229,17 @@ Run from the repo root. Windows: `.venv\Scripts\streamlit run src\app.py`.
 - **Nothing is copy-pasted.** File paths are imported from the `src` modules that write them (`src.series`, `src.casemap`, `src.queries`, `src.factor`, `src.predict`).
 - **The What-If caption** says it is a model, treats the rate as a dial, and describes outcomes, not effort.
 
+### Party mode (optional)
+
+A **🎉 Party mode** toggle sits in the sidebar (open it with the **›** arrow at the top left).
+
+- **Off by default.** Nobody sees it unless they switch it on. Leave it off for the finals briefing.
+- **Turning it on** fires confetti across the page once and gives the title an animated rainbow shimmer. Switching it off and on again fires the confetti again.
+- **It works in light and dark mode.** To switch themes: **⋮** (top right) > **Settings** > **Theme**.
+- **It changes nothing else.** No data, chart or tab is affected.
+- **Accessibility:** if a viewer's device has "reduce motion" turned on, the confetti and shimmer stay off.
+- The confetti comes from the `canvas-confetti` library (v1.9.3), which the viewer's browser loads from the jsDelivr CDN. It is the only outside resource the app loads.
+
 ## Week 15: Go Live
 
 **Live URL:** http://45.79.7.171:8501
