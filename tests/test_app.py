@@ -40,6 +40,18 @@ def test_whatif_honesty_caption_present(app):
     assert "not that anyone should have tried harder" in text
 
 
+def test_party_mode_off_by_default_and_toggles(app):
+    """Party mode starts off; switching it on and off again raises no errors."""
+    toggle = [t for t in app.toggle if "Party mode" in t.label][0]
+    assert toggle.value is False
+    toggle.set_value(True).run()
+    assert not app.exception
+    assert app.session_state["party_fired"] is True
+    toggle.set_value(False).run()
+    assert not app.exception
+    assert app.session_state["party_fired"] is False
+
+
 def test_whatif_slider_changes_metric(app):
     """Moving the clearance slider up should not reduce the counterfactual."""
     def extra_cases():
