@@ -31,7 +31,18 @@ def test_app_runs_without_errors(app):
 
 def test_title_and_five_tabs(app):
     assert app.title[0].value == "Closing the Gap"
-    assert [t.label for t in app.tabs] == ["Series", "Map", "What-If", "Model", "Methodology"]
+    assert [t.label for t in app.tabs] == ["Series", "Map", "What-If", "Model", "Methodology", "Sources"]
+
+
+def test_sources_tab_links(app):
+    """Every data source has a clickable https link, plus the repo link."""
+    urls = [b.proto.url for b in app.get("link_button")]
+    assert "https://github.com/Nunnnxi/De-tech-tives" in urls
+    assert any("murderdata.org" in u for u in urls)
+    assert any("washingtonpost/data-homicides" in u for u in urls)
+    assert any("dallasopendata.com" in u for u in urls)
+    assert any("fred.stlouisfed.org" in u for u in urls)
+    assert all(u.startswith("https://") for u in urls)
 
 
 def test_whatif_honesty_caption_present(app):
