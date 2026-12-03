@@ -222,6 +222,7 @@ Run from the repo root. Windows: `.venv\Scripts\streamlit run src\app.py`.
 | What-If | counterfactual clearance slider + the required honesty caption | `reports/dallas_series.csv` |
 | Model | Week 13 accuracy vs baseline, top-10 importances, model notes | `reports/model_scores.csv`, `feature_importances.csv`, `model_notes.md` |
 | Methodology | the three definitions, the city-vs-FBI reporting gap, the factor result and writeup | `reports/dallas_city_vs_fbi.csv`, `factor_results.csv`, `factor_writeup.md` |
+| Sources | every data source with clickable links (original data, documentation), years, definitions, access dates, our script, and a link to this repo | `reports/SOURCES.md` (full notes) |
 
 ### Design decisions
 
@@ -229,16 +230,33 @@ Run from the repo root. Windows: `.venv\Scripts\streamlit run src\app.py`.
 - **Nothing is copy-pasted.** File paths are imported from the `src` modules that write them (`src.series`, `src.casemap`, `src.queries`, `src.factor`, `src.predict`).
 - **The What-If caption** says it is a model, treats the rate as a dial, and describes outcomes, not effort.
 
-### Party mode (optional)
+### Party mode (optional, for testing what Streamlit can do)
 
-A **🎉 Party mode** toggle sits in the sidebar (open it with the **›** arrow at the top left).
+A **🎉 Party mode** toggle sits in the sidebar (open it with the **›** arrow at the top left). It is **off by default**, so visitors see the normal dashboard. Leave it off for the finals briefing.
 
-- **Off by default.** Nobody sees it unless they switch it on. Leave it off for the finals briefing.
-- **Turning it on** fires confetti across the page once and gives the title an animated rainbow shimmer. Switching it off and on again fires the confetti again.
-- **It works in light and dark mode.** To switch themes: **⋮** (top right) > **Settings** > **Theme**.
-- **It changes nothing else.** No data, chart or tab is affected.
-- **Accessibility:** if a viewer's device has "reduce motion" turned on, the confetti and shimmer stay off.
-- The confetti comes from the `canvas-confetti` library (v1.9.3), which the viewer's browser loads from the jsDelivr CDN. It is the only outside resource the app loads.
+**Switching it on** fires Streamlit's own `st.balloons()` and a "Party mode ON! 🥳" `st.toast()`, plus a confetti burst. While it's on, the page gets:
+
+- disco lighting (a slow color-shifting glow behind the content)
+- a rainbow-shimmer title with bouncing 🎉🥳🎊
+- glowing number cards, a glowing selected tab and a rainbow sidebar edge
+
+A **Party level** slider appears under the toggle:
+
+| Level | What happens |
+|---|---|
+| Fun | one big confetti burst |
+| Party (default) | + continuous confetti rain and emoji confetti |
+| MAXIMUM 🪩 | + heavier rain and fireworks |
+
+**Switching it off** stops everything. Changing the level restarts the effects at the new level.
+
+How it works and what it doesn't touch:
+
+- **No data, chart or tab changes.** The effects sit behind or around the content, and the confetti layer ignores clicks, so the map and sliders still work. It is readable in light and dark mode (**⋮** > **Settings** > **Theme**).
+- **Accessibility:** if a viewer's device has "reduce motion" turned on, all animation stays off.
+- **The engine** (`PARTY_ENGINE_JS` in `src/app.py`) is added to the app's page once, through a zero-height `components.html` iframe (same-origin), so the effects cover the whole screen and keep looping after Streamlit reruns. It pauses in background tabs.
+- **One outside resource:** the `canvas-confetti` library (v1.9.3), which the viewer's browser loads from the jsDelivr CDN.
+- **Tests:** `tests/test_app.py` checks that the toggle starts off, the level slider is hidden until it's on, every level runs without errors, the toast appears, and switching off stops the party. The browser-side animation itself is checked by eye.
 
 ## Week 15: Go Live
 

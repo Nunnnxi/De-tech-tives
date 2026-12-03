@@ -46,6 +46,60 @@ from src.series import SERIES_PATH  # noqa: E402
 APP_NAME = "Closing the Gap"
 MODEL_NOTES_PATH = Path("reports/model_notes.md")
 FACTOR_WRITEUP_PATH = Path("reports/factor_writeup.md")
+SOURCES_DOC_PATH = Path("reports/SOURCES.md")
+REPO_URL = "https://github.com/Nunnnxi/De-tech-tives"
+
+# The Sources tab. Details match reports/SOURCES.md; update both together.
+DATA_SOURCES = [
+    {
+        "name": "FBI homicide and clearance counts (via the Murder Accountability Project)",
+        "what": "Yearly murders reported and cleared by the Dallas Police Department (ORI TXDPD00), "
+                "from the FBI's Uniform Crime Reports, compiled by the Murder Accountability Project (file UCR65_25).",
+        "years": "1965-2025 (2025 is still being reported)",
+        "definition": "\"Cleared\" = arrest **or** exceptional clearance (FBI definition).",
+        "used_for": "Series, What-If, the unemployment factor analysis",
+        "accessed": "2026-11-04",
+        "script": "src/get_data.py, src/series.py",
+        "links": [("Murder Accountability Project", "https://www.murderdata.org/"),
+                  ("Data documentation", "https://www.murderdata.org/p/data-docs.html")],
+    },
+    {
+        "name": "The Washington Post: Unsolved Homicide Database",
+        "what": "One row per homicide in 50 large US cities, including 1,567 in Dallas, with location and outcome. "
+                "Victim names are removed before we use it. License: CC BY-NC-SA 4.0.",
+        "years": "2007-early 2017 (2017 is partial)",
+        "definition": "\"Closed by arrest\" = arrest only.",
+        "used_for": "Map, FBI-vs-Post comparison",
+        "accessed": "2026-11-04",
+        "script": "src/get_data.py, src/casemap.py",
+        "links": [("Data on GitHub", "https://github.com/washingtonpost/data-homicides")],
+    },
+    {
+        "name": "City of Dallas OpenData: Police Incidents",
+        "what": "The Dallas Police Department's public incident feed, filtered to murders. "
+                "The city calls it a research copy, filtered for privacy.",
+        "years": "June 2014-now (updated daily)",
+        "definition": "\"Murder\" = offense contains MURDER or equals HOMICIDE. Solved = status cleared by "
+                      "arrest, exceptional arrest, or closed.",
+        "used_for": "Model, reporting gap (city feed vs FBI)",
+        "accessed": "2026-11-11",
+        "script": "src/fetch_city.py, src/queries.py, src/predict.py",
+        "links": [("Dataset page", "https://www.dallasopendata.com/Public-Safety/Police-Incidents/qv6i-rri7"),
+                  ("API documentation", "https://dev.socrata.com/foundry/www.dallasopendata.com/qv6i-rri7")],
+    },
+    {
+        "name": "FRED: Dallas-Fort Worth unemployment rate",
+        "what": "Annual unemployment rate for the Dallas-Fort Worth-Arlington metro area, not seasonally adjusted "
+                "(series LAUMT481910000000003A), from the Bureau of Labor Statistics via the Federal Reserve Bank of St. Louis.",
+        "years": "1990-2025",
+        "definition": "Percent of the labor force unemployed (annual).",
+        "used_for": "The factor analysis (Methodology tab)",
+        "accessed": "2026-11-18",
+        "script": "src/get_fred.py, src/factor.py",
+        "links": [("FRED series", "https://fred.stlouisfed.org/series/LAUMT481910000000003A"),
+                  ("BLS Local Area Unemployment", "https://www.bls.gov/lau/")],
+    },
+]
 
 # The script that rebuilds each file, for the "missing file" message.
 BUILT_BY = {
@@ -262,8 +316,8 @@ st.title(APP_NAME)
 st.caption("Why does Dallas solve fewer murders than it used to? · De-tech-tives · ITSS/OPRE 3312 · "
            "Sources: FBI UCR via Murder Accountability Project; Washington Post; City of Dallas OpenData; FRED")
 
-tab_series, tab_map, tab_whatif, tab_model, tab_method = st.tabs(
-    ["Series", "Map", "What-If", "Model", "Methodology"])
+tab_series, tab_map, tab_whatif, tab_model, tab_method, tab_sources = st.tabs(
+    ["Series", "Map", "What-If", "Model", "Methodology", "Sources"])
 
 # ---------------------------------------------------------------- Series
 with tab_series:
@@ -363,3 +417,34 @@ with tab_method:
     if not missing(FACTOR_WRITEUP_PATH):
         with st.expander("Full factor writeup"):
             st.markdown(read_text(FACTOR_WRITEUP_PATH))
+
+# ---------------------------------------------------------------- Sources
+with tab_sources:
+    st.header("Data sources")
+    st.markdown("Every number on this site comes from one of these public sources, downloaded and processed "
+                "by a script in our repository. Click through to see the original data.")
+
+    for src in DATA_SOURCES:
+        with st.container(border=True):
+            st.subheader(src["name"])
+            st.markdown(src["what"])
+            st.markdown(
+                f"- **Years:** {src['years']}\n"
+                f"- **\"Solved\" or \"murder\" means:** {src['definition']}\n"
+                f"- **Used for:** {src['used_for']}\n"
+                f"- **Accessed:** {src['accessed']}  ·  **Our script:** `{src['script']}`")
+            cols = st.columns(len(src["links"]))
+            for col, (label, url) in zip(cols, src["links"]):
+                col.link_button(label, url, width="stretch")
+
+    st.subheader("Map tiles")
+    st.markdown("Basemap: Esri World Light Gray Canvas (Tiles © Esri; Esri, DeLorme, NAVTEQ), "
+                "drawn with [Folium](https://python-visualization.github.io/folium/).")
+
+    st.subheader("Reproduce everything")
+    st.markdown("All code, outputs and step-by-step rebuild instructions are in our repository. "
+                "Raw downloads are not committed; each script fetches them fresh.")
+    st.link_button("View the code on GitHub", REPO_URL)
+    if Path(SOURCES_DOC_PATH).exists():
+        with st.expander("Full source notes (reports/SOURCES.md)"):
+            st.markdown(read_text(SOURCES_DOC_PATH))
