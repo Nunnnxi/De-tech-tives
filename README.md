@@ -2,6 +2,10 @@
 
 ITSS 3312 squad repo.
 
+## Live dashboard: [Closing the Gap](http://45.79.7.171:8501)
+
+**http://45.79.7.171:8501** works from any phone or browser. It covers why Dallas solves fewer murders than it used to: the clearance series, the case map, a what-if calculator, the model and the methodology.
+
 - `src/` - package code, one `python -m src.<module>` script per step (see each week below)
 - `tests/` - pytest tests, run `pytest` from the repo root
 - `data/` - raw inputs
@@ -224,3 +228,42 @@ Run from the repo root. Windows: `.venv\Scripts\streamlit run src\app.py`.
 - **The app reads only `reports/`.** It calls no API and does not need `data/case.db` or any token, so it runs on a fresh clone as long as `reports/` is there (it is committed). If a file is missing, the tab says which `python -m src...` script rebuilds it instead of crashing.
 - **Nothing is copy-pasted.** File paths are imported from the `src` modules that write them (`src.series`, `src.casemap`, `src.queries`, `src.factor`, `src.predict`).
 - **The What-If caption** says it is a model, treats the rate as a dial, and describes outcomes, not effort.
+
+## Week 15: Go Live
+
+**Live URL:** http://45.79.7.171:8501
+
+### The server
+
+| | |
+|---|---|
+| Host | Linode (Akamai) Nanode 1 GB, Ubuntu 24.04 LTS, Dallas TX, label `closing-the-gap` |
+| Login | `ssh squad@45.79.7.171` with an SSH key. Root login and password login are disabled. |
+| Firewall | `ufw` allows only OpenSSH (22) and the dashboard (8501) |
+| App | `/home/squad/app` (a clone of this repo) with its own `.venv` |
+| Service | systemd unit `clearance`: starts on boot, restarts on crash |
+
+The app reads only the committed `reports/`, so the server needs no API keys. On the server we rebuilt `data/` and `reports/` with `get_data`, `series`, `charts` and `casemap`. Every CSV matched the committed files exactly. The map HTML differed only in Folium's random element IDs, and the PNGs differed only in font rendering.
+
+Checked: loads from a phone on cellular and from another state, and comes back by itself after `sudo reboot`.
+
+### Getting access (each detective)
+
+1. On your laptop, in PowerShell: `ssh-keygen -t ed25519` (press Enter for every question).
+2. Show your public key: `type $env:USERPROFILE\.ssh\id_ed25519.pub`, and send that one line (it starts with `ssh-ed25519`) to whoever manages the server. It is safe to share. Never share the file without `.pub`.
+3. Once it's added: `ssh squad@45.79.7.171`.
+
+### Updating the live app
+
+```
+ssh squad@45.79.7.171
+cd app && git pull
+.venv/bin/pip install -r requirements.txt
+sudo systemctl restart clearance
+```
+
+If the URL doesn't load: `sudo systemctl status clearance`, then `journalctl -u clearance -n 50`.
+
+### Cost and cleanup
+
+About $5/month, billed hourly. **Delete the Linode after grades post** (Cloud Manager > the Linode > ⋯ > Delete), or the card keeps being charged.
