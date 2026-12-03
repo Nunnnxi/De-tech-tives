@@ -80,7 +80,69 @@ def read_text(path):
     return Path(path).read_text(encoding="utf-8")
 
 
+# ---------------------------------------------------------------- Party mode
+# Optional, off by default. Turning it on fires confetti once and gives the
+# title an animated rainbow shimmer. It changes no data and no other tab.
+CONFETTI_JS = "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"
+
+PARTY_CSS = """
+<style>
+h1 {
+  background: linear-gradient(90deg, #ff4d6d, #ffb703, #3ddc97, #4cc9f0, #b388ff, #ff4d6d);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: party-shimmer 4s linear infinite;
+}
+@keyframes party-shimmer { to { background-position: 300% 0; } }
+@media (prefers-reduced-motion: reduce) { h1 { animation: none; } }
+</style>
+"""
+
+
+def fire_confetti():
+    """Launch confetti across the whole page (not just inside the component box).
+
+    The component's iframe is same-origin with the app, so the script is added
+    to the parent page. Bursts from both sides, then one from the center.
+    """
+    components.html(f"""
+<script>
+(function () {{
+  const page = window.parent;
+  function burst() {{
+    if (page.matchMedia && page.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = page.confetti;
+    c({{particleCount: 90, angle: 60, spread: 70, origin: {{x: 0, y: 0.7}}}});
+    c({{particleCount: 90, angle: 120, spread: 70, origin: {{x: 1, y: 0.7}}}});
+    setTimeout(() => c({{particleCount: 140, spread: 110, startVelocity: 45, origin: {{y: 0.45}}}}), 350);
+  }}
+  if (page.confetti) {{ burst(); return; }}
+  const s = page.document.createElement('script');
+  s.src = '{CONFETTI_JS}';
+  s.onload = burst;
+  page.document.head.appendChild(s);
+}})();
+</script>
+""", height=0)
+
+
+def party_mode():
+    """Sidebar toggle. Confetti fires only on the switch from off to on."""
+    with st.sidebar:
+        on = st.toggle("🎉 Party mode", key="party", help="Confetti and a little sparkle. Off by default.")
+    if on:
+        st.markdown(PARTY_CSS, unsafe_allow_html=True)
+        if not st.session_state.get("party_fired"):
+            fire_confetti()
+            st.session_state["party_fired"] = True
+    else:
+        st.session_state["party_fired"] = False
+
+
 st.set_page_config(page_title=APP_NAME, layout="wide")
+party_mode()
 st.title(APP_NAME)
 st.caption("Why does Dallas solve fewer murders than it used to? · De-tech-tives · ITSS/OPRE 3312 · "
            "Sources: FBI UCR via Murder Accountability Project; Washington Post; City of Dallas OpenData; FRED")
