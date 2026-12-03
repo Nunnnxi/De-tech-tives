@@ -229,6 +229,34 @@ Run from the repo root. Windows: `.venv\Scripts\streamlit run src\app.py`.
 - **Nothing is copy-pasted.** File paths are imported from the `src` modules that write them (`src.series`, `src.casemap`, `src.queries`, `src.factor`, `src.predict`).
 - **The What-If caption** says it is a model, treats the rate as a dial, and describes outcomes, not effort.
 
+### Party mode (optional, for testing what Streamlit can do)
+
+A **🎉 Party mode** toggle sits in the sidebar (open it with the **›** arrow at the top left). It is **off by default**, so visitors see the normal dashboard. Leave it off for the finals briefing.
+
+**Switching it on** fires Streamlit's own `st.balloons()` and a "Party mode ON! 🥳" `st.toast()`, plus a confetti burst. While it's on, the page gets:
+
+- disco lighting (a slow color-shifting glow behind the content)
+- a rainbow-shimmer title with bouncing 🎉🥳🎊
+- glowing number cards, a glowing selected tab and a rainbow sidebar edge
+
+A **Party level** slider appears under the toggle:
+
+| Level | What happens |
+|---|---|
+| Fun | one big confetti burst |
+| Party (default) | + continuous confetti rain and emoji confetti |
+| MAXIMUM 🪩 | + heavier rain and fireworks |
+
+**Switching it off** stops everything. Changing the level restarts the effects at the new level.
+
+How it works and what it doesn't touch:
+
+- **No data, chart or tab changes.** The effects sit behind or around the content, and the confetti layer ignores clicks, so the map and sliders still work. It is readable in light and dark mode (**⋮** > **Settings** > **Theme**).
+- **Accessibility:** if a viewer's device has "reduce motion" turned on, all animation stays off.
+- **The engine** (`PARTY_ENGINE_JS` in `src/app.py`) is added to the app's page once, through a zero-height `components.html` iframe (same-origin), so the effects cover the whole screen and keep looping after Streamlit reruns. It pauses in background tabs.
+- **One outside resource:** the `canvas-confetti` library (v1.9.3), which the viewer's browser loads from the jsDelivr CDN.
+- **Tests:** `tests/test_app.py` checks that the toggle starts off, the level slider is hidden until it's on, every level runs without errors, the toast appears, and switching off stops the party. The browser-side animation itself is checked by eye.
+
 ## Week 15: Go Live
 
 **Live URL:** http://45.79.7.171:8501
