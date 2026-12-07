@@ -62,28 +62,6 @@ def test_whatif_honesty_caption_present(app):
     assert "not that anyone should have tried harder" in text
 
 
-def test_party_mode_off_by_default_and_toggles(app):
-    """Party mode starts off; every level runs; switching off stops it."""
-    toggle = [t for t in app.toggle if "Party mode" in t.label][0]
-    assert toggle.value is False
-    assert not [s for s in app.select_slider if s.label == "Party level"]  # hidden while off
-
-    toggle.set_value(True).run()
-    assert not app.exception
-    assert app.session_state["party_running"] == "Party"  # default level
-    assert any("Party mode ON" in t.value for t in app.toast)
-
-    level = [s for s in app.select_slider if s.label == "Party level"][0]
-    for name in ("Fun", "MAXIMUM 🪩"):
-        level.set_value(name).run()
-        assert not app.exception
-        assert app.session_state["party_running"] == name
-
-    [t for t in app.toggle if "Party mode" in t.label][0].set_value(False).run()
-    assert not app.exception
-    assert app.session_state["party_running"] is None
-
-
 def test_whatif_slider_changes_metric(app):
     """Moving the clearance slider up should not reduce the counterfactual."""
     def extra_cases():

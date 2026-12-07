@@ -22,7 +22,6 @@ How to run (from the repo root):
 Then open http://localhost:8501
 """
 
-import json
 import os
 import sys
 from pathlib import Path
@@ -178,181 +177,6 @@ def read_text(path):
     return Path(path).read_text(encoding="utf-8")
 
 
-# ---------------------------------------------------------------- Party mode
-# Optional, off by default, for showing off what Streamlit can do. It changes
-# no data, chart or tab: everything sits behind or around the content, and
-# the confetti canvas ignores clicks, so the map and sliders still work.
-#
-#   Fun         one big confetti burst
-#   Party       + continuous confetti rain
-#   MAXIMUM 🪩  + fireworks and emoji confetti
-#
-# Switching on also fires Streamlit's own st.balloons() and a st.toast().
-# Viewers with "reduce motion" turned on get no animation.
-CONFETTI_JS = "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"
-
-PARTY_LEVELS = {
-    #  name           burst  rain-every(ms)  rain-pieces  fireworks  emoji
-    "Fun":          dict(burst=100, every=0, rain=0, fireworks=False, emoji=False),
-    "Party":        dict(burst=140, every=1100, rain=18, fireworks=False, emoji=True),
-    "MAXIMUM 🪩":   dict(burst=200, every=550, rain=30, fireworks=True, emoji=True),
-}
-
-PARTY_CSS = """
-<style>
-/* Rainbow shimmering title with bouncing party emoji */
-h1 {
-  background: linear-gradient(90deg, #ff4d6d, #ffb703, #3ddc97, #4cc9f0, #b388ff, #ff4d6d);
-  background-size: 300% 100%;
-  -webkit-background-clip: text; background-clip: text;
-  color: transparent !important;
-  animation: party-shimmer 3s linear infinite;
-}
-h1::after {
-  content: " 🎉🥳🎊";
-  display: inline-block;
-  color: #ffb703 !important;           /* the title's own text is transparent */
-  -webkit-text-fill-color: #ffb703;
-  animation: party-bounce .6s ease-in-out infinite alternate;
-}
-/* Disco lighting: a soft color-shifting glow behind the page */
-.stApp {
-  background-image: linear-gradient(120deg,
-    rgba(255, 77, 109, .14), rgba(255, 183, 3, .12), rgba(61, 220, 151, .12),
-    rgba(76, 201, 240, .14), rgba(179, 136, 255, .14), rgba(255, 77, 109, .14));
-  background-size: 400% 400%;
-  animation: party-disco 10s ease infinite;
-}
-/* Glowing number cards and selected tab */
-[data-testid="stMetric"] {
-  border-radius: 12px; padding: 8px 12px;
-  animation: party-glow 2.4s ease-in-out infinite;
-}
-button[data-baseweb="tab"][aria-selected="true"] { text-shadow: 0 0 10px rgba(255, 183, 3, .9); }
-[data-testid="stSidebar"] { border-right: 3px solid; border-image: linear-gradient(#ff4d6d, #ffb703, #3ddc97, #4cc9f0, #b388ff) 1; }
-
-@keyframes party-shimmer { to { background-position: 300% 0; } }
-@keyframes party-bounce  { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-8px) rotate(8deg); } }
-@keyframes party-disco   { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
-@keyframes party-glow {
-  0%, 100% { box-shadow: 0 0 0 2px rgba(255, 77, 109, .6), 0 0 18px rgba(255, 77, 109, .35); }
-  33%      { box-shadow: 0 0 0 2px rgba(76, 201, 240, .6), 0 0 18px rgba(76, 201, 240, .35); }
-  66%      { box-shadow: 0 0 0 2px rgba(255, 183, 3, .6),  0 0 18px rgba(255, 183, 3, .35); }
-}
-@media (prefers-reduced-motion: reduce) {
-  h1, h1::after, .stApp, [data-testid="stMetric"] { animation: none !important; }
-}
-</style>
-"""
-
-# Runs in the app's own page (not the component's tiny iframe), so the
-# effects cover the whole screen and keep looping after the iframe is gone.
-PARTY_ENGINE_JS = """
-window.partyEngine = window.partyEngine || (function () {
-  let timer = null, ready = null;
-  const COLORS = ['#ff4d6d', '#ffb703', '#3ddc97', '#4cc9f0', '#b388ff', '#ffffff'];
-  const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function lib() {
-    if (!ready) ready = new Promise(function (resolve) {
-      if (window.confetti) return resolve();
-      const s = document.createElement('script');
-      s.src = '__CONFETTI_JS__'; s.onload = resolve; document.head.appendChild(s);
-    });
-    return ready;
-  }
-  function burst(n) {
-    confetti({particleCount: n, angle: 60, spread: 75, origin: {x: 0, y: 0.75}, colors: COLORS});
-    confetti({particleCount: n, angle: 120, spread: 75, origin: {x: 1, y: 0.75}, colors: COLORS});
-    setTimeout(function () {
-      confetti({particleCount: Math.round(n * 1.5), spread: 140, startVelocity: 50, origin: {y: 0.45}, colors: COLORS});
-    }, 350);
-  }
-  function emoji() {
-    let shapes;
-    try { shapes = ['🎉', '🥳', '🎊', '✨', '🪩', '🎈'].map(function (t) { return confetti.shapeFromText({text: t, scalar: 2.2}); }); }
-    catch (e) { return; }
-    confetti({shapes: shapes, scalar: 2.2, particleCount: 28, spread: 160, startVelocity: 38, ticks: 220,
-              origin: {x: 0.2 + Math.random() * 0.6, y: 0.55}});
-  }
-  function firework() {
-    confetti({particleCount: 80, spread: 360, startVelocity: 26, ticks: 80, gravity: 0.9, colors: COLORS,
-              origin: {x: 0.1 + Math.random() * 0.8, y: 0.1 + Math.random() * 0.35}});
-  }
-  function rain(n) {
-    confetti({particleCount: n, angle: 270, spread: 50, startVelocity: 8, gravity: 0.55, ticks: 320,
-              drift: Math.random() - 0.5, scalar: 0.9, colors: COLORS,
-              origin: {x: Math.random(), y: -0.08}});
-  }
-  function stop() {
-    if (timer) clearInterval(timer);
-    timer = null;
-    if (window.confetti) window.confetti.reset();
-  }
-  function start(cfg) {
-    stop();
-    if (reduced()) return;
-    lib().then(function () {
-      burst(cfg.burst);
-      if (cfg.emoji) setTimeout(emoji, 700);
-      if (cfg.fireworks) { setTimeout(firework, 900); setTimeout(firework, 1300); }
-      if (cfg.every) timer = setInterval(function () {
-        if (document.hidden) return;          // don't party in a background tab
-        rain(cfg.rain);
-        if (cfg.fireworks && Math.random() < 0.45) firework();
-        if (cfg.emoji && Math.random() < 0.2) emoji();
-      }, cfg.every);
-    });
-  }
-  return {start: start, stop: stop};
-})();
-""".replace("__CONFETTI_JS__", CONFETTI_JS)
-
-
-def run_party_js(command):
-    """Install the party engine in the app's page (once) and run one command.
-
-    components.html renders in an iframe that is same-origin with the app, so
-    it can add a <script> to the parent page. The engine then lives there.
-    """
-    components.html(f"""
-<script>
-(function () {{
-  const page = window.parent, doc = page.document;
-  if (!doc.getElementById('party-engine')) {{
-    const s = doc.createElement('script');
-    s.id = 'party-engine';
-    s.textContent = {json.dumps(PARTY_ENGINE_JS)};
-    doc.head.appendChild(s);
-  }}
-  {command}
-}})();
-</script>
-""", height=0)
-
-
-def party_mode():
-    """Sidebar toggle + level. Effects start/stop only when the setting changes."""
-    with st.sidebar:
-        on = st.toggle("🎉 Party mode", key="party", help="Confetti, balloons and disco lights. Off by default.")
-        level = None
-        if on:
-            level = st.select_slider("Party level", options=list(PARTY_LEVELS), value="Party", key="party_level")
-            st.caption("🪩 The party is ON. Flip the switch off to stop it.")
-
-    running = st.session_state.get("party_running")  # the level currently playing, or None
-    if on:
-        st.markdown(PARTY_CSS, unsafe_allow_html=True)
-        if running != level:
-            run_party_js(f"page.partyEngine.start({json.dumps(PARTY_LEVELS[level])});")
-            if running is None:  # just switched on: Streamlit's own effects too
-                st.balloons()
-                st.toast("Party mode ON!", icon="🥳")
-            st.session_state["party_running"] = level
-    elif running is not None:
-        run_party_js("page.partyEngine.stop();")
-        st.session_state["party_running"] = None
-
-
 # ---------------------------------------------------------------- Headline banner
 # Fixed dark colors so it looks the same in light and dark mode.
 BANNER_CSS = """
@@ -393,7 +217,6 @@ def headline_banner(k):
 
 
 st.set_page_config(page_title=APP_NAME, layout="wide")
-party_mode()
 st.title(APP_NAME)
 st.caption("Why does Dallas solve fewer murders than it used to? · De-tech-tives · ITSS/OPRE 3312 · "
            "Sources: FBI UCR via Murder Accountability Project; Washington Post; City of Dallas OpenData; FRED")
