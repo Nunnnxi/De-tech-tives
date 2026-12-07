@@ -217,18 +217,26 @@ Run from the repo root. Windows: `.venv\Scripts\streamlit run src\app.py`.
 
 | Tab | Shows | Reads |
 |---|---|---|
+| Findings | the headline banner and six "what Dallas could track differently" recommendations, how the dashboard can be used, room for further research | `src/findings.py` reads `reports/*.csv` |
 | Series | clearance 1965-2025 with a year slider, totals, the 2017/2018 suspicious-year note, CSV download | `reports/dallas_series.csv` |
 | Map | the Week 10 case map | `reports/dallas_map.html` |
 | What-If | counterfactual clearance slider + the required honesty caption | `reports/dallas_series.csv` |
 | Model | Week 13 accuracy vs baseline, top-10 importances, model notes | `reports/model_scores.csv`, `feature_importances.csv`, `model_notes.md` |
-| Methodology | the three definitions, the city-vs-FBI reporting gap, the factor result and writeup | `reports/dallas_city_vs_fbi.csv`, `factor_results.csv`, `factor_writeup.md` |
-| Sources | every data source with clickable links (original data, documentation), years, definitions, access dates, our script, and a link to this repo | `reports/SOURCES.md` (full notes) |
+| Methodology | the three definitions, how we cleaned the data (problem / fix / library), the city-vs-FBI reporting gap, the factor result and writeup | `reports/dallas_city_vs_fbi.csv`, `factor_results.csv`, `factor_writeup.md` |
+| Sources | every data source with clickable links (original data, documentation), years, definitions, access dates, our script, the libraries we used (versions from `requirements.txt`), and a link to this repo | `reports/SOURCES.md` (full notes) |
 
 ### Design decisions
 
 - **The app reads only `reports/`.** It calls no API and does not need `data/case.db` or any token, so it runs on a fresh clone as long as `reports/` is there (it is committed). If a file is missing, the tab says which `python -m src...` script rebuilds it instead of crashing.
 - **Nothing is copy-pasted.** File paths are imported from the `src` modules that write them (`src.series`, `src.casemap`, `src.queries`, `src.factor`, `src.predict`).
 - **The What-If caption** says it is a model, treats the rate as a dial, and describes outcomes, not effort.
+
+### Final presentation updates
+
+- **Headline banner** under the title: the one-sentence hook and four numbers (clearance then vs now, uncleared murders since 1965, the city-vs-FBI reporting gap, missing victim demographics).
+- **Findings tab (first tab):** "If Dallas tracked these things differently, the homicide rate would be easier to lower." Six recommendations, each tied to a gap we found, in association-only language, plus how the dashboard can be used and room for further research.
+- **Every number on the banner and Findings tab is read from a committed file** in `reports/` by `src/findings.py` (`python -m src.findings` prints them). Nothing is typed in by hand.
+- **Theme:** `.streamlit/config.toml` sets the amber accent color (the map's "open" orange).
 
 ### Party mode (optional, for testing what Streamlit can do)
 

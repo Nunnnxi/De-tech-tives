@@ -39,6 +39,7 @@ sys.path.insert(0, str(ROOT))
 
 from src.casemap import MAP_PATH  # noqa: E402  (needs sys.path above)
 from src.factor import RESULTS_PATH as FACTOR_RESULTS_PATH  # noqa: E402
+from src.findings import key_numbers, libraries  # noqa: E402
 from src.predict import IMPORTANCES_PATH, SCORES_PATH  # noqa: E402
 from src.queries import GAP_PATH  # noqa: E402
 from src.series import SERIES_PATH  # noqa: E402
@@ -48,6 +49,48 @@ MODEL_NOTES_PATH = Path("reports/model_notes.md")
 FACTOR_WRITEUP_PATH = Path("reports/factor_writeup.md")
 SOURCES_DOC_PATH = Path("reports/SOURCES.md")
 REPO_URL = "https://github.com/Nunnnxi/De-tech-tives"
+
+# Methodology tab: the cleaning problems we hit and how each was solved.
+CLEANING_STEPS = [
+    ("The name \"Dallas\" matches four police agencies (TX, GA, NC, OR)",
+     "Filtered the FBI file by agency code ORI TXDPD00 (Dallas Police Department) instead of by name",
+     "pandas"),
+    ("Victim names are in the Washington Post file",
+     "Dropped the name columns before anything is saved; analysis is aggregate only", "pandas"),
+    ("Download links can break and return a web page instead of data",
+     "Checked every download for HTML before saving; cached raw files so sources aren't hit twice",
+     "requests"),
+    ("The city API returns results in pages, and pages can repeat rows",
+     "Paged with a fixed sort order ($order=incidentnum) and cached the raw JSON", "requests"),
+    ("Case locations arrive as a nested object a database can't store",
+     "Flattened them into latitude and longitude columns", "pandas"),
+    ("Service year is stored as text, so years sort and group wrong",
+     "Converted to numbers; impossible years go to a quarantine table instead of being deleted",
+     "pandas, sqlite3"),
+    ("FRED marks missing values with \".\" instead of a blank",
+     "Converted with to_numeric(errors=\"coerce\") so they become proper missing values", "pandas"),
+    ("Victim age, sex and race are \"Unknown\" for every Dallas case in the Post data",
+     "Documented it and built the model on the city feed instead, which has these fields", "pandas"),
+    ("The case status column IS the answer the model predicts",
+     "Never used status as a feature; a test fails if it ever leaks in", "scikit-learn, pytest"),
+    ("Text categories (premise, weapon, division) can't go into a model",
+     "One-hot encoded them and grouped categories with fewer than 20 cases as \"Other (rare)\"", "pandas"),
+    ("Different sources define \"solved\" and \"murder\" differently",
+     "Kept the three definitions separate and labeled every chart with the one it uses", "-"),
+]
+
+LIBRARY_ROLES = {
+    "pandas": "loading, filtering, joining and reshaping every dataset",
+    "numpy": "the math under pandas, statsmodels and scikit-learn",
+    "requests": "downloading the FBI, Post, city and FRED data",
+    "python-dotenv": "loading each person's private API keys from .env",
+    "statsmodels": "the unemployment regressions (OLS)",
+    "scikit-learn": "the three models that predict unsolved cases",
+    "matplotlib": "the clearance trend chart",
+    "folium": "the interactive case map",
+    "streamlit": "this dashboard",
+    "pytest": "the automated checks that keep every number reproducible",
+}
 
 # The Sources tab. Details match reports/SOURCES.md; update both together.
 DATA_SOURCES = [
@@ -310,14 +353,140 @@ def party_mode():
         st.session_state["party_running"] = None
 
 
+# ---------------------------------------------------------------- Headline banner
+# Fixed dark colors so it looks the same in light and dark mode.
+BANNER_CSS = """
+<style>
+.ctg-banner { background: linear-gradient(135deg, #14213D 0%, #1F3A5F 100%); color: #F5F5F5;
+  border-left: 6px solid #E07A1F; border-radius: 12px; padding: 18px 22px; margin: 4px 0 18px 0; }
+.ctg-banner .lede { font-size: 1.15rem; margin: 0 0 14px 0; line-height: 1.45; }
+.ctg-banner .lede b { color: #FFB25B; }
+.ctg-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.ctg-stat { background: rgba(255,255,255,.07); border-radius: 10px; padding: 10px 14px; }
+.ctg-stat .num { font-size: 1.7rem; font-weight: 700; color: #FFB25B; line-height: 1.1; }
+.ctg-stat .lbl { font-size: .85rem; color: #D9DEE7; margin-top: 4px; }
+</style>
+"""
+
+
+def headline_banner(k):
+    """The one-sentence hook plus four numbers, each read from a report file."""
+    stats = [
+        (f"{k['clearance_1960s']:.0%} → {k['clearance_2020s']:.0%}",
+         f"murders cleared, {k['first_decade_years']} vs {k['last_decade_years']} (FBI)"),
+        (f"{k['uncleared_total']:,}",
+         f"murders reported but not cleared, {k['uncleared_since']}-{k['uncleared_through']}"),
+        (f"{k['city_share_of_fbi']:.0%}",
+         f"of FBI-reported murders appear in the city's public feed ({k['gap_first_year']}-{k['gap_last_year']})"),
+        (f"{k['wapo_unknown_race']:.0%}",
+         f"of {k['wapo_cases']:,} Washington Post Dallas cases list victim age, sex and race as \"Unknown\""),
+    ]
+    tiles = "".join(f'<div class="ctg-stat"><div class="num">{n}</div><div class="lbl">{l}</div></div>'
+                    for n, l in stats)
+    st.markdown(BANNER_CSS + f"""
+<div class="ctg-banner">
+  <p class="lede">Dallas solves a smaller share of murders than it used to, and the public data is
+  <b>too incomplete to explain why</b>. We document where the data has gaps, and what Dallas could
+  track differently to close them.</p>
+  <div class="ctg-stats">{tiles}</div>
+</div>""", unsafe_allow_html=True)
+
+
 st.set_page_config(page_title=APP_NAME, layout="wide")
 party_mode()
 st.title(APP_NAME)
 st.caption("Why does Dallas solve fewer murders than it used to? · De-tech-tives · ITSS/OPRE 3312 · "
            "Sources: FBI UCR via Murder Accountability Project; Washington Post; City of Dallas OpenData; FRED")
 
-tab_series, tab_map, tab_whatif, tab_model, tab_method, tab_sources = st.tabs(
-    ["Series", "Map", "What-If", "Model", "Methodology", "Sources"])
+try:
+    K = key_numbers()
+except FileNotFoundError as err:  # a report file hasn't been built on this machine
+    K = None
+    st.warning(f"Headline numbers unavailable: {err}. Run the week scripts listed in the README.")
+if K:
+    headline_banner(K)
+
+tab_findings, tab_series, tab_map, tab_whatif, tab_model, tab_method, tab_sources = st.tabs(
+    ["Findings", "Series", "Map", "What-If", "Model", "Methodology", "Sources"])
+
+# ---------------------------------------------------------------- Findings
+with tab_findings:
+    if K:
+        st.header("If Dallas tracked these things differently, the homicide rate would be easier to lower")
+        st.markdown(
+            "Researchers have argued that solving more murders can deter future ones; **we did not test that.** "
+            "What our data does show is that the public record is too incomplete to tell *why* clearance fell. "
+            "Each recommendation below comes from a gap we found, and each is stated as an association, "
+            "not a cause.")
+
+        recs = [
+            ("1. Publish one reconciled murder count",
+             f"The city's public incident feed shows only **{K['city_share_of_fbi']:.1%}** of the murders Dallas "
+             f"reported to the FBI for {K['gap_first_year']}-{K['gap_last_year']} (2020: **{K['city_2020']}** vs "
+             f"**{K['fbi_2020']}**). A city can't measure progress on a number it publishes two ways.",
+             "**Track:** a public year-by-year crosswalk from incident records to FBI submissions, with the reason "
+             "for every record that differs (privacy filter, reclassified, multiple victims)."),
+            ("2. Record why and between whom each killing happened",
+             f"Nationally, the victim-offender relationship and the circumstances are among the strongest "
+             f"predictors of whether a murder is solved. Dallas publishes neither. Our best model scored "
+             f"**{K['model_best_test']:.1%}** against a **{K['model_baseline']:.1%}** guess-the-majority baseline: "
+             "the published fields can't tell solved from unsolved.",
+             "**Track:** circumstance and relationship categories in the public feed (aggregate only), so "
+             "investigators and researchers can see which kinds of cases go unsolved."),
+            ("3. Report arrests and exceptional clearances separately, by the year of the murder",
+             f"FBI counts mix both kinds of clearance and credit them to the year they happen, even for older "
+             f"murders. That's how 2017 shows **{K['clearance_2017']:.1%}** and 2018 shows "
+             f"**{K['clearance_2018']:.1%}**, a swing that looks more like a reporting change than a policing change.",
+             "**Track:** for each year's murders, the share solved within 1, 2 and 5 years, with arrests and "
+             "exceptional clearances in separate columns."),
+            ("4. Put resources where the caseload is",
+             f"The southern half of the city had **{K['south_share_of_cases']:.0%}** of the Washington Post's "
+             f"{K['wapo_cases']:,} Dallas cases, but the share left open was similar everywhere "
+             f"(**{K['open_share_min']:.0%}-{K['open_share_max']:.0%}** by area, **{K['open_share_citywide']:.0%}** "
+             "citywide). The south has more unsolved cases mainly because it has more cases.",
+             "**Track:** detective caseload per division, so staffing can follow the volume of cases."),
+            ("5. Fill in the demographic fields",
+             f"Victim age, sex and race are \"Unknown\" for **{K['wapo_unknown_race']:.0%}** of Dallas cases in "
+             "the Washington Post data, unlike most other large cities. Disparities in who gets justice can't "
+             "be studied without them.",
+             "**Track:** complete victim demographics in published, aggregate data."),
+            ("6. Look past the economy",
+             f"We pre-registered that higher unemployment would go with lower clearance. It didn't (coef "
+             f"{K['unemployment_coef']:+.3f}, p = {K['unemployment_p']:.2f}, R² = {K['unemployment_r2']:.2f}). "
+             "The decline is a decades-long trend the economy doesn't explain.",
+             "**Track:** investigator staffing and caseload per homicide, the next factor worth testing."),
+        ]
+        for title, finding, action in recs:
+            with st.container(border=True):
+                st.subheader(title)
+                st.markdown(finding)
+                st.markdown(action)
+
+        left, right = st.columns(2)
+        with left:
+            st.subheader("How this dashboard can be used")
+            st.markdown(
+                "- **City council and police leadership:** see the reporting gap and where caseload "
+                "concentrates before setting budgets.\n"
+                "- **Journalists:** check any Dallas clearance number against its source, with the definition "
+                "it uses.\n"
+                "- **Researchers:** start from cleaned, documented data and code that rebuilds every number.\n"
+                "- **Residents:** see how often murders in their city are solved, in plain language.\n"
+                "- **Students:** a worked example of auditing public data instead of trusting it.")
+        with right:
+            st.subheader("Room for further research")
+            st.markdown(
+                "- **Staffing:** test detectives per homicide against clearance, the factor our data points to next.\n"
+                "- **Control for time:** use year-to-year changes so the long downward trend can't drive results.\n"
+                "- **Reclassification:** pull assault and death-investigation records to see if \"missing\" "
+                "murders were coded as something else.\n"
+                "- **Clearance by case age:** follow each year's murders forward instead of counting by "
+                "clearance year.\n"
+                "- **Rates, not dots:** combine case locations with Census population for per-resident rates.\n"
+                "- **After 2017:** extend the map with the city feed, labeled as the partial record it is.")
+
+        st.caption("Aggregate analysis only. No victim names are used anywhere. Every number above is read from "
+                   "a file in reports/ that our scripts rebuild from the original sources (see the Sources tab).")
 
 # ---------------------------------------------------------------- Series
 with tab_series:
@@ -404,6 +573,12 @@ with tab_method:
         "- **City feed \"murder\"** = `offincident` contains MURDER or equals HOMICIDE. Used in the Model "
         "and the reporting gap below.")
 
+    st.subheader("How we cleaned the data: problems we found and how we solved them")
+    st.dataframe(pd.DataFrame(CLEANING_STEPS, columns=["Problem in the raw data", "What we did", "Library"]),
+                 hide_index=True, width="stretch")
+    st.caption("Each step is a script in src/ with tests in tests/. Raw files are cached in data/ and never edited "
+               "by hand; the cleaned outputs are committed in reports/.")
+
     st.subheader("Reporting gap: the city's public feed vs what Dallas reported to the FBI")
     if not missing(GAP_PATH):
         gap = read_csv(GAP_PATH)
@@ -440,6 +615,13 @@ with tab_sources:
     st.subheader("Map tiles")
     st.markdown("Basemap: Esri World Light Gray Canvas (Tiles © Esri; Esri, DeLorme, NAVTEQ), "
                 "drawn with [Folium](https://python-visualization.github.io/folium/).")
+
+    st.subheader("Libraries we used")
+    lib_rows = [(name, version, LIBRARY_ROLES.get(name, "")) for name, version in libraries()]
+    st.dataframe(pd.DataFrame(lib_rows, columns=["Library", "Version", "What we used it for"]),
+                 hide_index=True, width="stretch")
+    st.caption("Versions are read from requirements.txt, so `pip install -r requirements.txt` "
+               "reproduces this exact setup. Python's built-in sqlite3 holds the city feed in data/case.db.")
 
     st.subheader("Reproduce everything")
     st.markdown("All code, outputs and step-by-step rebuild instructions are in our repository. "

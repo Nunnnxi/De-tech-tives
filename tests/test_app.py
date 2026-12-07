@@ -31,7 +31,18 @@ def test_app_runs_without_errors(app):
 
 def test_title_and_five_tabs(app):
     assert app.title[0].value == "Closing the Gap"
-    assert [t.label for t in app.tabs] == ["Series", "Map", "What-If", "Model", "Methodology", "Sources"]
+    assert [t.label for t in app.tabs] == [
+        "Findings", "Series", "Map", "What-If", "Model", "Methodology", "Sources"]
+
+
+def test_findings_numbers_come_from_reports(app):
+    """The banner and Findings tab use numbers read from reports/, not typed in."""
+    from src.findings import key_numbers
+    k = key_numbers()
+    page = " ".join(m.value for m in app.markdown)
+    assert f"{k['city_share_of_fbi']:.1%}" in page   # reporting gap
+    assert f"{k['uncleared_total']:,}" in page        # uncleared since 1965
+    assert "If Dallas tracked these things differently" in " ".join(h.value for h in app.header)
 
 
 def test_sources_tab_links(app):
