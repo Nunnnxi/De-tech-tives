@@ -6,6 +6,8 @@ ITSS 3312 squad repo.
 
 **http://45.79.7.171:8501** works from any phone or browser. It covers why Dallas solves fewer murders than it used to: the clearance series, the case map, a what-if calculator, the model and the methodology.
 
+**Building the final presentation?** Start with [`HANDOFF_SLIDES.md`](HANDOFF_SLIDES.md): key numbers, the professor's requirements, a slide outline and the rules.
+
 - `src/` - package code, one `python -m src.<module>` script per step (see each week below)
 - `tests/` - pytest tests, run `pytest` from the repo root
 - `data/` - raw inputs
