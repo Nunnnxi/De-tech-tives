@@ -21,6 +21,10 @@ Every number in `reports/` is produced by a script in `src/`. No CSV here is han
    Raw API response cached as `data/fred_dfw_unemployment.json`; yearly table `data/dfw_unemployment.csv` (1990-2025) built by `src/get_fred.py`.
    Used for: `factor_merged.csv`, `factor_results.csv`, `factor_side_checks.csv`, `factor_writeup.md`.
 
+5. **FHFA All-Transactions House Price Index, Dallas-Plano-Irving, TX (metropolitan division)**, via FRED, series `ATNHPIUS19124Q`. Quarterly, 1995 Q1 = 100. https://fred.stlouisfed.org/series/ATNHPIUS19124Q, downloaded 2026-12-07 with a per-user API key.
+   Raw API response cached as `data/fred_dallas_hpi.json`. `src/get_housing.py` averages the four quarters of each complete year and joins them to `dallas_series.csv`.
+   Used for: `home_prices_vs_clearance.csv` (the dashboard's real estate What-If). Context only, not a crime measure.
+
 ## Definitions (they are not the same)
 
 - **FBI / UCR "cleared"** (MAP file, `CLR` column): a clearance by arrest **or** by exceptional means. A clearance is counted in the year it happens, even for a murder from an earlier year, so a yearly rate can exceed 100%.
@@ -40,6 +44,7 @@ Every number in `reports/` is produced by a script in `src/`. No CSV here is han
 | `dallas_map.html` | `src/casemap.py` | Week 10 council map: one dot per WaPo Dallas case 2007-2017, orange = Open/No arrest, green = Closed (by arrest + without arrest). No popups/tooltips. |
 | `dallas_open_share_by_area.csv` | `src/casemap.py` | open-case share by 3x3 grid area, 2x2 quadrant, and the Forest Lane / Audelia corridor |
 | `dallas_map_age.html` | `src/casemap.py` | same dots colored by victim age bucket (stretch). Age is "Unknown" for every Dallas record in the WaPo file, so all dots are gray. |
+| `home_prices_vs_clearance.csv` | `src/get_housing.py` | year, home_price_index (FHFA, yearly average), reported, cleared, clearance (FBI), and both rescaled to 1990 = 100 (1990-2025; 2025 FBI partial) |
 | `feature_importances.csv` | `src/predict.py` | Week 13: decision-tree importance per feature, sorted (Week 14 Model tab reads it) |
 | `model_scores.csv` | `src/predict.py` | Week 13: train / test accuracy per model, majority baseline, test minus baseline |
 | `logistic_coefficients.csv` | `src/predict.py` | Week 13: standardized logistic coefficients, + = more likely unsolved |

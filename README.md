@@ -220,7 +220,7 @@ Run from the repo root. Windows: `.venv\Scripts\streamlit run src\app.py`.
 | Findings | the headline banner and six "what Dallas could track differently" recommendations, how the dashboard can be used, room for further research | `src/findings.py` reads `reports/*.csv` |
 | Series | clearance 1965-2025 with a year slider, totals, the 2017/2018 suspicious-year note, CSV download | `reports/dallas_series.csv` |
 | Map | the Week 10 case map | `reports/dallas_map.html` |
-| What-If | counterfactual clearance slider + the required honesty caption | `reports/dallas_series.csv` |
+| What-If | counterfactual clearance slider + the required honesty caption; **real estate What-If**: Dallas home values vs clearance since 1990, and "hold the clearance rate at year X" | `reports/dallas_series.csv`, `reports/home_prices_vs_clearance.csv` |
 | Model | Week 13 accuracy vs baseline, top-10 importances, model notes | `reports/model_scores.csv`, `feature_importances.csv`, `model_notes.md` |
 | Methodology | the three definitions, how we cleaned the data (problem / fix / library), the city-vs-FBI reporting gap, the factor result and writeup | `reports/dallas_city_vs_fbi.csv`, `factor_results.csv`, `factor_writeup.md` |
 | Sources | every data source with clickable links (original data, documentation), years, definitions, access dates, our script, the libraries we used (versions from `requirements.txt`), and a link to this repo | `reports/SOURCES.md` (full notes) |
@@ -236,6 +236,7 @@ Run from the repo root. Windows: `.venv\Scripts\streamlit run src\app.py`.
 - **Headline banner** under the title: the one-sentence hook and four numbers (clearance then vs now, uncleared murders since 1965, the city-vs-FBI reporting gap, missing victim demographics).
 - **Findings tab (first tab):** "If Dallas tracked these things differently, the homicide rate would be easier to lower." Six recommendations, each tied to a gap we found, in association-only language, plus how the dashboard can be used and room for further research.
 - **Every number on the banner and Findings tab is read from a committed file** in `reports/` by `src/findings.py` (`python -m src.findings` prints them). Nothing is typed in by hand.
+- **Real estate What-If (unique data):** "Dallas got richer. Solving murders didn't keep up." From 1990 to 2024, Dallas-area home values grew 4.4x while clearance fell from 70% to 46%. A slider holds the clearance rate at any year's level and shows how many more murders would have been cleared since (1990's rate: 620 more, 1991-2025). Home prices are labeled as context, not a cause. Rebuild with `python -m src.get_housing` (needs `FRED_API_KEY`); the output `reports/home_prices_vs_clearance.csv` is committed.
 - **Theme:** `.streamlit/config.toml` sets the amber accent color (the map's "open" orange).
 
 ## Week 15: Go Live

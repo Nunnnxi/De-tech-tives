@@ -62,6 +62,16 @@ def test_whatif_honesty_caption_present(app):
     assert "not that anyone should have tried harder" in text
 
 
+def test_real_estate_whatif(app):
+    """The real estate section renders, says it's context not a cause, and its slider works."""
+    assert any("Dallas got richer" in h.value for h in app.header)
+    assert any("Home prices are context, not a cause" in i.value for i in app.info)
+    hold = [s for s in app.select_slider if "Hold Dallas" in s.label][0]
+    hold.set_value(2000).run()
+    assert not app.exception
+    assert any(m.label.startswith("More murders cleared, 2001-") for m in app.metric)
+
+
 def test_whatif_slider_changes_metric(app):
     """Moving the clearance slider up should not reduce the counterfactual."""
     def extra_cases():

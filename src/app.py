@@ -39,6 +39,7 @@ sys.path.insert(0, str(ROOT))
 from src.casemap import MAP_PATH  # noqa: E402  (needs sys.path above)
 from src.factor import RESULTS_PATH as FACTOR_RESULTS_PATH  # noqa: E402
 from src.findings import key_numbers, libraries  # noqa: E402
+from src.get_housing import LAST_FULL_FBI_YEAR, OUT_PATH as HOMES_PATH, kept_pace  # noqa: E402
 from src.predict import IMPORTANCES_PATH, SCORES_PATH  # noqa: E402
 from src.queries import GAP_PATH  # noqa: E402
 from src.series import SERIES_PATH  # noqa: E402
@@ -141,6 +142,19 @@ DATA_SOURCES = [
         "links": [("FRED series", "https://fred.stlouisfed.org/series/LAUMT481910000000003A"),
                   ("BLS Local Area Unemployment", "https://www.bls.gov/lau/")],
     },
+    {
+        "name": "FHFA House Price Index: Dallas-Plano-Irving (via FRED)",
+        "what": "How Dallas-area home values changed over time, from the Federal Housing Finance Agency's "
+                "All-Transactions House Price Index for the Dallas-Plano-Irving metropolitan division "
+                "(series ATNHPIUS19124Q). An index, not dollar prices: 1995 Q1 = 100.",
+        "years": "1975-now, quarterly (we average each complete year; we use 1990-2025)",
+        "definition": "Home-value index, not a crime measure. Context only.",
+        "used_for": "The real estate What-If (\"Dallas got richer\")",
+        "accessed": "2026-12-07",
+        "script": "src/get_housing.py",
+        "links": [("FRED series", "https://fred.stlouisfed.org/series/ATNHPIUS19124Q"),
+                  ("FHFA House Price Index", "https://www.fhfa.gov/data/hpi")],
+    },
 ]
 
 # The script that rebuilds each file, for the "missing file" message.
@@ -151,6 +165,7 @@ BUILT_BY = {
     SCORES_PATH: "src.predict",
     MODEL_NOTES_PATH: "src.predict (then the notes are written by hand)",
     GAP_PATH: "src.queries",
+    HOMES_PATH: "src.get_housing",
     FACTOR_RESULTS_PATH: "src.factor",
     FACTOR_WRITEUP_PATH: "src.factor (then the writeup is written by hand)",
 }
@@ -367,6 +382,44 @@ with tab_whatif:
             "nothing else changes. It describes what the **outcomes** would have been if the rates had "
             "matched, not that anyone should have tried harder. Each case behind these numbers is a "
             "family still waiting for an answer.")
+
+    # -------- Real estate: the unique data
+    st.divider()
+    st.header("Dallas got richer. Solving murders didn't keep up.")
+    if not missing(HOMES_PATH):
+        h = read_csv(HOMES_PATH)
+        full = h[h["year"] <= LAST_FULL_FBI_YEAR]
+        first, last = full.iloc[0], full.iloc[-1]
+        st.markdown(
+            f"From {int(first.year)} to {int(last.year)}, Dallas-area home values grew "
+            f"**{last.home_price_index / first.home_price_index:.1f}×**, while the share of murders "
+            f"Dallas police cleared fell from **{first.clearance:.0%}** to **{last.clearance:.0%}**.")
+
+        chart = h.rename(columns={"home_index_1990": "Home values",
+                                  "clearance_index_1990": "Murders cleared (%)"})
+        st.line_chart(chart, x="year", y=["Home values", "Murders cleared (%)"],
+                      x_label="Year", y_label="Index, 1990 = 100", color=["#1F3A5F", "#E07A1F"])
+        st.caption("Both lines are rescaled so 1990 = 100. Home values: FHFA All-Transactions House Price "
+                   "Index, Dallas-Plano-Irving (via FRED), yearly average of four quarters. Clearance: FBI "
+                   "definition (arrest or exceptional). 2025 is still being reported to the FBI.")
+
+        st.subheader("What if solving murders had held steady while the city boomed?")
+        years = h["year"].tolist()
+        hold = st.select_slider("Hold Dallas's clearance rate at its level in", options=years[:-1],
+                                value=int(first.year), key="homes_hold_year")
+        r = kept_pace(h, hold)
+        c1, c2, c3 = st.columns(3)
+        c1.metric(f"Clearance rate in {hold}", f"{r['rate']:.0%}",
+                  f"{(r['clearance_end'] - r['rate']) * 100:+.0f} pts by {r['end_year']}",
+                  delta_color="normal")
+        c2.metric(f"Home values, {hold}-{r['end_year']}", f"×{r['home_growth']:.1f}")
+        c3.metric(f"More murders cleared, {hold + 1}-{r['last_year']}", f"{r['extra_cleared']:,}")
+        st.info(
+            "**Home prices are context, not a cause.** Both lines changed steadily over the same decades, "
+            "so they move together whatever the reason (the same time trend we found with unemployment). "
+            "This shows what the outcomes would have been if Dallas had kept its earlier clearance rate. It "
+            "does not say rising home values lowered clearance, or that anyone tried less hard. The index "
+            "covers the whole Dallas metro division, not individual neighborhoods.")
 
 # ---------------------------------------------------------------- Model
 with tab_model:
