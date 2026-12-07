@@ -20,6 +20,7 @@ If you're an AI assistant reading this: this file is the full context. Read it, 
 | Model writeup | `reports/model_notes.md` |
 | Professor's week 16 instructions | `claudefiles/md/wk16_supplement_closing_the_case.md` and `claudefiles/pptxs/16-ITSS-OPRE3312-Closing_The_Case_Finals.pptx` |
 | **Slide template (use this)** | **Canva: https://www.canva.com/templates/EAHE6_GopSc/** |
+| Draft deck (optional starting point) | `presentation/Closing_the_Gap_DRAFT.pptx` |
 
 The dashboard is called **"Closing the Gap"**. It's styled like a case file ("evidence board" colors): charcoal `#2B2B2B`, manila tan `#F3E9D2`, case-file red `#C0392B`, highlighter yellow `#E8C547`. Use the same colors in the slides so the deck and the site match.
 
@@ -28,7 +29,14 @@ The dashboard is called **"Closing the Gap"**. It's styled like a case file ("ev
 - Open the link, click **"Customize this template"** (a free Canva account works), and build the slides there.
 - Keep the template's layouts and fonts. If it lets you change colors, swap in the palette above so it matches the website; if not, keep the template's colors.
 - When it's done: **Share → Download → PDF** (as a backup) and **PowerPoint** if the professor wants a .pptx. Also share a **view link** with the squad.
-- AI helpers can't edit Canva directly. Claude's job is to write the text for each slide (titles, the one big number, a short line, the source file, speaker notes) for the teammate to paste into the template.
+
+### A draft deck already exists (a suggestion, not a requirement)
+**`presentation/Closing_the_Gap_DRAFT.pptx`** is a 12-slide draft that follows the outline in section 10. It uses the website's colors, real charts built from the `reports/` CSVs, a source line on every slide, and **speaker notes** on every slide. Feel free to use it as a starting point, borrow pieces of it, or ignore it.
+
+### Three ways to get the slides into Canva
+1. **Claude's Canva connector (try this first).** In the claude.ai website or desktop app: **Settings → Connectors → Canva**, then sign in. Claude can then create and edit designs in your Canva account. It may not follow this exact template perfectly, so check the result and adjust it.
+2. **Import the draft PowerPoint.** In Canva: **Create a design → Import file**, then choose `presentation/Closing_the_Gap_DRAFT.pptx`. Then restyle it with the template (copy the template's layouts or fonts onto the imported slides). Reliable, and works with any Claude.
+3. **Paste the text by hand.** Claude in VS Code or the terminal (Claude Code) has no Canva access, so it writes the text for each slide (title, the big number, a short line, the source, speaker notes) and you paste it into the template. Simplest, but the most manual work.
 
 ### Website light / dark mode
 The dashboard keeps Streamlit's theme switch: **⋮ menu (top right) → Settings → Light, Dark, or "Use system setting"** (the default, which follows the visitor's device). The red accent is set for both modes in `.streamlit/config.toml`. If you take screenshots for slides, choose one mode and use it for every screenshot so they match the template.
