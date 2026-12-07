@@ -208,6 +208,27 @@ BANNER_CSS = """
 """
 
 
+# ---------------------------------------------------------------- Pill tabs
+# Restyles Streamlit's tabs as rounded buttons; the selected one fills orange.
+TAB_NAMES = ["Findings", "Series", "Map", "What-If", "Model", "Methodology", "Sources"]
+TAB_ICONS = {"Findings": "🔎", "Series": "📈", "Map": "🗺️", "What-If": "🔀",
+             "Model": "🤖", "Methodology": "🧹", "Sources": "📚"}
+TABS_CSS = """
+<style>
+.stTabs [data-baseweb="tab-list"] { gap: 8px; flex-wrap: wrap; border-bottom: none; padding-bottom: 6px; }
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none; }
+.stTabs [data-baseweb="tab"] { height: auto; padding: 8px 18px; border-radius: 999px;
+  background: rgba(128,128,128,.12); border: 1px solid rgba(128,128,128,.25);
+  transition: background .15s, transform .15s; }
+.stTabs [data-baseweb="tab"] p { font-size: 1rem; font-weight: 600; }
+.stTabs [data-baseweb="tab"]:hover { background: rgba(224,122,31,.18); transform: translateY(-1px); }
+.stTabs [aria-selected="true"] { background: #E07A1F; border-color: #E07A1F;
+  box-shadow: 0 2px 8px rgba(224,122,31,.35); }
+.stTabs [aria-selected="true"] p { color: #FFFFFF; }
+</style>
+"""
+
+
 def headline_banner(k):
     """The one-sentence hook plus four numbers, each read from a report file."""
     stats = [
@@ -244,8 +265,9 @@ except FileNotFoundError as err:  # a report file hasn't been built on this mach
 if K:
     headline_banner(K)
 
+st.markdown(TABS_CSS, unsafe_allow_html=True)
 tab_findings, tab_series, tab_map, tab_whatif, tab_model, tab_method, tab_sources = st.tabs(
-    ["Findings", "Series", "Map", "What-If", "Model", "Methodology", "Sources"])
+    [f"{TAB_ICONS[name]} {name}" for name in TAB_NAMES])
 
 # ---------------------------------------------------------------- Findings
 with tab_findings:
@@ -359,8 +381,9 @@ with tab_map:
     st.header("Every Washington Post Dallas homicide, 2007-2017")
     if not missing(MAP_PATH):
         components.html(read_text(MAP_PATH), height=600, scrolling=False)
-        st.caption("1,567 cases, one dot each. Orange = open / no arrest (676). Green = closed, by arrest "
-                   "or without arrest. Washington Post definition (arrest-based), not the FBI's. "
+        st.caption("1,567 cases, one dot each. Orange = open / no arrest (676). Green = closed by arrest (813). "
+                   "Gray = closed without arrest (78), so green always means someone was arrested. "
+                   "Washington Post definition (arrest-based), not the FBI's. "
                    "No popups, for privacy. Source: Washington Post Unsolved Homicide Database.")
 
 # ---------------------------------------------------------------- What-If

@@ -4,7 +4,8 @@ What it does:
     1. Reads data/wapo_dallas.csv (built by src/get_data.py; victim names
        already removed) and drops rows with no lat/lon.
     2. Saves reports/dallas_map.html: one dot per case, orange = open / no
-       arrest, green = closed, with a fixed legend showing counts and source.
+       arrest, green = closed by arrest, gray = closed without arrest, with a
+       fixed legend showing counts and source.
     3. Prints the open-case share by area of the city (a simple 3x3 grid)
        and for the Forest Lane / Audelia Road corridor, so we can describe
        where open cases pool. Also saved as reports/dallas_open_share_by_area.csv.
@@ -14,7 +15,8 @@ What it does:
 Definitions: the map uses WaPo dispositions, NOT the FBI "cleared" count.
     "Open/No arrest"        -> orange
     "Closed by arrest"      -> green
-    "Closed without arrest" -> green (WaPo's second "closed" category)
+    "Closed without arrest" -> gray (closed, but nobody was arrested; shown
+                               separately so green means an arrest)
 
 Privacy: the dots have no popups or tooltips. Nothing about any person is
 shown or written to the HTML, only a position and a color.
@@ -46,7 +48,10 @@ ZOOM = 11
 TILES = "Esri.WorldGrayCanvas"
 
 ORANGE = "#E67E22"  # open / no arrest
-GREEN = "#1E8449"   # closed (by arrest or without arrest)
+GREEN = "#1E8449"   # closed by arrest
+GRAY = "#7F8C8D"    # closed without arrest
+DISPOSITION_COLORS = {"Open/No arrest": ORANGE, "Closed by arrest": GREEN,
+                      "Closed without arrest": GRAY}
 
 OPEN = "Open/No arrest"
 BY_ARREST = "Closed by arrest"
@@ -93,11 +98,7 @@ def load_cases():
 
 
 def disposition_counts(cases):
-    """Count each WaPo disposition, plus the combined "closed" total for green.
-
-    Green mixes WaPo's two closed categories (by arrest and without arrest),
-    so the legend shows the split to stay honest about what green means.
-    """
+    """Count each WaPo disposition, plus the combined "closed" total."""
     counts = cases["disposition"].value_counts()
     by_arrest = int(counts.get(BY_ARREST, 0))
     without = int(counts.get(WITHOUT_ARREST, 0))
@@ -105,8 +106,6 @@ def disposition_counts(cases):
         "open": int(counts.get(OPEN, 0)),
         "by_arrest": by_arrest,
         "without_arrest": without,
-        # Anything that isn't "Open/No arrest" is drawn green, so count it
-        # the same way: total minus open.
         "closed": len(cases) - int(counts.get(OPEN, 0)),
     }
 
@@ -165,7 +164,7 @@ def disposition_map(cases):
     # itertuples is a fast row loop. We only touch lat, lon and disposition.
     n_markers = 0
     for row in cases.itertuples(index=False):
-        color = ORANGE if row.disposition == OPEN else GREEN
+        color = DISPOSITION_COLORS.get(row.disposition, GRAY)
         add_dot(m, row.lat, row.lon, color)
         n_markers += 1
     print(f"markers drawn: {n_markers:,}")
@@ -178,8 +177,8 @@ def disposition_map(cases):
     )
     add_legend(m, LEGEND_TITLE, [
         (ORANGE, f"Open / no arrest ({c['open']:,})"),
-        (GREEN, f"Closed ({c['closed']:,}: {c['by_arrest']:,} by arrest "
-                f"+ {c['without_arrest']:,} without arrest)"),
+        (GREEN, f"Closed by arrest ({c['by_arrest']:,})"),
+        (GRAY, f"Closed without arrest ({c['without_arrest']:,})"),
     ])
 
     REPORTS_DIR.mkdir(exist_ok=True)

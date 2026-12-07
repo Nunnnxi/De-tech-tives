@@ -61,12 +61,13 @@ def test_map_marker_count():
 
 
 def test_map_has_legend():
-    """The legend's title, both category labels and the source line must be in the HTML."""
+    """The legend's title, all three category labels and the source line must be in the HTML."""
     html = map_html()
     assert 'id="map-legend"' in html
     assert "Dallas homicides 2007-2017" in html
     assert "Open / no arrest (676)" in html
-    assert "Closed (891: 813 by arrest + 78 without arrest)" in html
+    assert "Closed by arrest (813)" in html
+    assert "Closed without arrest (78)" in html
     assert "Source: Washington Post Unsolved Homicide Database" in html
 
 

@@ -41,7 +41,7 @@ Every number in `reports/` is produced by a script in `src/`. No CSV here is han
 | `dallas_unsolved_by_decade.csv` | `src/series_stretch.py` | unsolved cases summed by decade |
 | `clearance_trend.png` | `src/charts.py` | Week 10 newsroom chart: FBI clearance %, 1965-2025, 0-100 axis, 2025 marked partial, 2017/2018 annotated |
 | `clearance_trend_rolling.png` | `src/charts.py` | same chart plus a centered 5-year rolling average (stretch) |
-| `dallas_map.html` | `src/casemap.py` | Week 10 council map: one dot per WaPo Dallas case 2007-2017, orange = Open/No arrest, green = Closed (by arrest + without arrest). No popups/tooltips. |
+| `dallas_map.html` | `src/casemap.py` | Week 10 council map: one dot per WaPo Dallas case 2007-2017, orange = Open/No arrest, green = Closed by arrest, gray = Closed without arrest. No popups/tooltips. |
 | `dallas_open_share_by_area.csv` | `src/casemap.py` | open-case share by 3x3 grid area, 2x2 quadrant, and the Forest Lane / Audelia corridor |
 | `dallas_map_age.html` | `src/casemap.py` | same dots colored by victim age bucket (stretch). Age is "Unknown" for every Dallas record in the WaPo file, so all dots are gray. |
 | `home_prices_vs_clearance.csv` | `src/get_housing.py` | year, home_price_index (FHFA, yearly average), reported, cleared, clearance (FBI), and both rescaled to 1990 = 100 (1990-2025; 2025 FBI partial) |

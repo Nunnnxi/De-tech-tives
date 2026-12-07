@@ -99,14 +99,14 @@ See `reports/SOURCES.md` for details.
 ### What each artifact shows
 
 - **`reports/clearance_trend.png`** (for a newsroom): Dallas Police Department homicide clearance rate for every year 1965-2025, on a 0-100% axis. 2017's jump and 2018's record low are annotated, and 2025 is marked as a partial year. Any missing year would show as a break in the line.
-- **`reports/dallas_map.html`** (for a council office): every Washington Post Dallas homicide 2007-2017 as one dot. Orange = open / no arrest; green = closed. The legend gives the counts. The dots have no popups or tooltips.
+- **`reports/dallas_map.html`** (for a council office): every Washington Post Dallas homicide 2007-2017 as one dot. Orange = open / no arrest; green = closed by arrest; gray = closed without arrest. The legend gives the counts. The dots have no popups or tooltips.
 
 ![Dallas homicide map](reports/dallas_map.png)
 
 ### Definitions
 
 - **Chart** uses the FBI "cleared" count: arrest **or** exceptional clearance (MAP / FBI UCR).
-- **Map** uses Washington Post dispositions: "Open/No arrest" (orange) vs "Closed by arrest" + "Closed without arrest" (both green).
+- **Map** uses Washington Post dispositions: "Open/No arrest" (orange), "Closed by arrest" (green) and "Closed without arrest" (gray, so green always means an arrest).
 
 ## Week 11: The Tap (live city data)
 
