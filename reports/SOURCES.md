@@ -21,6 +21,10 @@ Every number in `reports/` is produced by a script in `src/`. No CSV here is han
    Raw API response cached as `data/fred_dfw_unemployment.json`; yearly table `data/dfw_unemployment.csv` (1990-2025) built by `src/get_fred.py`.
    Used for: `factor_merged.csv`, `factor_results.csv`, `factor_side_checks.csv`, `factor_writeup.md`.
 
+5. **FHFA All-Transactions House Price Index, Dallas-Plano-Irving, TX (metropolitan division)**, via FRED, series `ATNHPIUS19124Q`. Quarterly, 1995 Q1 = 100. https://fred.stlouisfed.org/series/ATNHPIUS19124Q, downloaded 2026-12-07 with a per-user API key.
+   Raw API response cached as `data/fred_dallas_hpi.json`. `src/get_housing.py` averages the four quarters of each complete year and joins them to `dallas_series.csv`.
+   Used for: `home_prices_vs_clearance.csv` (the dashboard's real estate What-If). Context only, not a crime measure.
+
 ## Definitions (they are not the same)
 
 - **FBI / UCR "cleared"** (MAP file, `CLR` column): a clearance by arrest **or** by exceptional means. A clearance is counted in the year it happens, even for a murder from an earlier year, so a yearly rate can exceed 100%.
@@ -37,14 +41,15 @@ Every number in `reports/` is produced by a script in `src/`. No CSV here is han
 | `dallas_unsolved_by_decade.csv` | `src/series_stretch.py` | unsolved cases summed by decade |
 | `clearance_trend.png` | `src/charts.py` | Week 10 newsroom chart: FBI clearance %, 1965-2025, 0-100 axis, 2025 marked partial, 2017/2018 annotated |
 | `clearance_trend_rolling.png` | `src/charts.py` | same chart plus a centered 5-year rolling average (stretch) |
-| `dallas_map.html` | `src/casemap.py` | Week 10 council map: one dot per WaPo Dallas case 2007-2017, orange = Open/No arrest, green = Closed (by arrest + without arrest). No popups/tooltips. |
+| `dallas_map.html` | `src/casemap.py` | Week 10 council map: one dot per WaPo Dallas case 2007-2017, orange = Open/No arrest, green = Closed by arrest, gray = Closed without arrest. No popups/tooltips. |
 | `dallas_open_share_by_area.csv` | `src/casemap.py` | open-case share by 3x3 grid area, 2x2 quadrant, and the Forest Lane / Audelia corridor |
 | `dallas_map_age.html` | `src/casemap.py` | same dots colored by victim age bucket (stretch). Age is "Unknown" for every Dallas record in the WaPo file, so all dots are gray. |
+| `home_prices_vs_clearance.csv` | `src/get_housing.py` | year, home_price_index (FHFA, yearly average), reported, cleared, clearance (FBI), and both rescaled to 1990 = 100 (1990-2025; 2025 FBI partial) |
 | `feature_importances.csv` | `src/predict.py` | Week 13: decision-tree importance per feature, sorted (Week 14 Model tab reads it) |
 | `model_scores.csv` | `src/predict.py` | Week 13: train / test accuracy per model, majority baseline, test minus baseline |
 | `logistic_coefficients.csv` | `src/predict.py` | Week 13: standardized logistic coefficients, + = more likely unsolved |
 | `model_data_checks.csv` | `src/predict.py` | Week 13: row counts, target rule, and the WaPo Dallas "Unknown" demographics check |
-| `model_notes.md` | hand-written from the files above | Week 13: three "associated with" sentences, limitations, cross-examination |
+| `model_notes.md` | hand-written from the files above | Week 13: three "associated with" sentences, limitations, anticipated cross-examination (the class session did not take place) |
 | `factor_merged.csv` | `src/factor.py` | Week 12: year, reported, cleared, clearance, unemployment, unemployment_lag1 (1990-2025), the exact data the models used |
 | `factor_results.csv` | `src/factor.py` | Week 12: coef, p_value, 95% CI, r_squared, n and years for the two pre-registered models |
 | `factor_side_checks.csv` | `src/factor.py` | Week 12 descriptive checks (not models): correlations, means by decade, high- vs low-unemployment years. Backs the writeup's confounders and side notes. |
@@ -52,6 +57,6 @@ Every number in `reports/` is produced by a script in `src/`. No CSV here is han
 | `dallas_city_vs_fbi.csv` | `src/queries.py` | Week 11 reporting gap: year, city_murders (city feed), fbi_reported (MRD), city_share_of_fbi, note. 2014-2025; 2014 city and 2025 FBI are partial. |
 | `dallas_map.png` | `src/map_screenshot.py` | headless-Chrome screenshot of `dallas_map.html` for the README (stretch) |
 
-Map basemap: Esri World Light Gray Canvas (Tiles © Esri; Esri, DeLorme, NAVTEQ). The lab specified CARTO Positron, but CARTO now requires an API key.
+Map basemaps: Esri World Light Gray Canvas (default; Tiles © Esri; Esri, DeLorme, NAVTEQ) and OpenStreetMap (© OpenStreetMap contributors), switchable with the layer button. The lab specified CARTO Positron, but CARTO now requires an API key.
 
 All outputs are aggregate counts. No victim names or victim-level records are published.

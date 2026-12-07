@@ -31,7 +31,17 @@ def test_app_runs_without_errors(app):
 
 def test_title_and_five_tabs(app):
     assert app.title[0].value == "Closing the Gap"
-    assert [t.label for t in app.tabs] == ["Series", "Map", "What-If", "Model", "Methodology", "Sources"]
+    assert [t.label for t in app.tabs] == ["Findings", "Series", "Map", "What-If", "Model", "Methodology", "Sources"]
+
+
+def test_findings_numbers_come_from_reports(app):
+    """The banner and Findings tab use numbers read from reports/, not typed in."""
+    from src.findings import key_numbers
+    k = key_numbers()
+    page = " ".join(m.value for m in app.markdown)
+    assert f"{k['city_share_of_fbi']:.1%}" in page   # reporting gap
+    assert f"{k['uncleared_total']:,}" in page        # uncleared since 1965
+    assert "If Dallas tracked these things differently" in " ".join(h.value for h in app.header)
 
 
 def test_sources_tab_links(app):
@@ -51,26 +61,14 @@ def test_whatif_honesty_caption_present(app):
     assert "not that anyone should have tried harder" in text
 
 
-def test_party_mode_off_by_default_and_toggles(app):
-    """Party mode starts off; every level runs; switching off stops it."""
-    toggle = [t for t in app.toggle if "Party mode" in t.label][0]
-    assert toggle.value is False
-    assert not [s for s in app.select_slider if s.label == "Party level"]  # hidden while off
-
-    toggle.set_value(True).run()
+def test_real_estate_whatif(app):
+    """The real estate section renders, says it's context not a cause, and its slider works."""
+    assert any("Dallas got richer" in h.value for h in app.header)
+    assert any("Home prices are context, not a cause" in i.value for i in app.info)
+    hold = [s for s in app.select_slider if "Hold Dallas" in s.label][0]
+    hold.set_value(2000).run()
     assert not app.exception
-    assert app.session_state["party_running"] == "Party"  # default level
-    assert any("Party mode ON" in t.value for t in app.toast)
-
-    level = [s for s in app.select_slider if s.label == "Party level"][0]
-    for name in ("Fun", "MAXIMUM 🪩"):
-        level.set_value(name).run()
-        assert not app.exception
-        assert app.session_state["party_running"] == name
-
-    [t for t in app.toggle if "Party mode" in t.label][0].set_value(False).run()
-    assert not app.exception
-    assert app.session_state["party_running"] is None
+    assert any(m.label.startswith("More murders cleared, 2001-") for m in app.metric)
 
 
 def test_whatif_slider_changes_metric(app):

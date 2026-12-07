@@ -99,14 +99,14 @@ See `reports/SOURCES.md` for details.
 ### What each artifact shows
 
 - **`reports/clearance_trend.png`** (for a newsroom): Dallas Police Department homicide clearance rate for every year 1965-2025, on a 0-100% axis. 2017's jump and 2018's record low are annotated, and 2025 is marked as a partial year. Any missing year would show as a break in the line.
-- **`reports/dallas_map.html`** (for a council office): every Washington Post Dallas homicide 2007-2017 as one dot. Orange = open / no arrest; green = closed. The legend gives the counts. The dots have no popups or tooltips.
+- **`reports/dallas_map.html`** (for a council office): every Washington Post Dallas homicide 2007-2017 as one dot. Orange = open / no arrest; green = closed by arrest; gray = closed without arrest. The legend gives the counts. The dots have no popups or tooltips.
 
 ![Dallas homicide map](reports/dallas_map.png)
 
 ### Definitions
 
 - **Chart** uses the FBI "cleared" count: arrest **or** exceptional clearance (MAP / FBI UCR).
-- **Map** uses Washington Post dispositions: "Open/No arrest" (orange) vs "Closed by arrest" + "Closed without arrest" (both green).
+- **Map** uses Washington Post dispositions: "Open/No arrest" (orange), "Closed by arrest" (green) and "Closed without arrest" (gray, so green always means an arrest).
 
 ## Week 11: The Tap (live city data)
 
@@ -200,7 +200,7 @@ The hypothesis is not supported: both slopes are positive, the opposite of what 
 | Decision tree (depth 4) | 0.571 | 0.550 | 0.526 |
 | Neural network | 0.969 | 0.522 | 0.526 |
 
-None beats the baseline by more than the margin of error (about 2.9 points on 289 test cases). The three "associated with" sentences, limitations and the cross-examination responses are in `reports/model_notes.md`.
+None beats the baseline by more than the margin of error (about 2.9 points on 289 test cases). The three "associated with" sentences, limitations and the anticipated cross-examination (the class session did not take place) are in `reports/model_notes.md`.
 
 ## Week 14: The Dashboard, "Closing the Gap"
 
@@ -217,12 +217,13 @@ Run from the repo root. Windows: `.venv\Scripts\streamlit run src\app.py`.
 
 | Tab | Shows | Reads |
 |---|---|---|
+| Findings | the headline banner and six "what Dallas could track differently" recommendations, how the dashboard can be used, room for further research | `src/findings.py` reads `reports/*.csv` |
 | Series | clearance 1965-2025 with a year slider, totals, the 2017/2018 suspicious-year note, CSV download | `reports/dallas_series.csv` |
 | Map | the Week 10 case map | `reports/dallas_map.html` |
-| What-If | counterfactual clearance slider + the required honesty caption | `reports/dallas_series.csv` |
+| What-If | counterfactual clearance slider + the required honesty caption; **real estate What-If**: Dallas home values vs clearance since 1990, and "hold the clearance rate at year X" | `reports/dallas_series.csv`, `reports/home_prices_vs_clearance.csv` |
 | Model | Week 13 accuracy vs baseline, top-10 importances, model notes | `reports/model_scores.csv`, `feature_importances.csv`, `model_notes.md` |
-| Methodology | the three definitions, the city-vs-FBI reporting gap, the factor result and writeup | `reports/dallas_city_vs_fbi.csv`, `factor_results.csv`, `factor_writeup.md` |
-| Sources | every data source with clickable links (original data, documentation), years, definitions, access dates, our script, and a link to this repo | `reports/SOURCES.md` (full notes) |
+| Methodology | the three definitions, how we cleaned the data (problem / fix / library), the city-vs-FBI reporting gap, the factor result and writeup | `reports/dallas_city_vs_fbi.csv`, `factor_results.csv`, `factor_writeup.md` |
+| Sources | every data source with clickable links (original data, documentation), years, definitions, access dates, our script, the libraries we used (versions from `requirements.txt`), and a link to this repo | `reports/SOURCES.md` (full notes) |
 
 ### Design decisions
 
@@ -230,33 +231,13 @@ Run from the repo root. Windows: `.venv\Scripts\streamlit run src\app.py`.
 - **Nothing is copy-pasted.** File paths are imported from the `src` modules that write them (`src.series`, `src.casemap`, `src.queries`, `src.factor`, `src.predict`).
 - **The What-If caption** says it is a model, treats the rate as a dial, and describes outcomes, not effort.
 
-### Party mode (optional, for testing what Streamlit can do)
+### Final presentation updates
 
-A **🎉 Party mode** toggle sits in the sidebar (open it with the **›** arrow at the top left). It is **off by default**, so visitors see the normal dashboard. Leave it off for the finals briefing.
-
-**Switching it on** fires Streamlit's own `st.balloons()` and a "Party mode ON! 🥳" `st.toast()`, plus a confetti burst. While it's on, the page gets:
-
-- disco lighting (a slow color-shifting glow behind the content)
-- a rainbow-shimmer title with bouncing 🎉🥳🎊
-- glowing number cards, a glowing selected tab and a rainbow sidebar edge
-
-A **Party level** slider appears under the toggle:
-
-| Level | What happens |
-|---|---|
-| Fun | one big confetti burst |
-| Party (default) | + continuous confetti rain and emoji confetti |
-| MAXIMUM 🪩 | + heavier rain and fireworks |
-
-**Switching it off** stops everything. Changing the level restarts the effects at the new level.
-
-How it works and what it doesn't touch:
-
-- **No data, chart or tab changes.** The effects sit behind or around the content, and the confetti layer ignores clicks, so the map and sliders still work. It is readable in light and dark mode (**⋮** > **Settings** > **Theme**).
-- **Accessibility:** if a viewer's device has "reduce motion" turned on, all animation stays off.
-- **The engine** (`PARTY_ENGINE_JS` in `src/app.py`) is added to the app's page once, through a zero-height `components.html` iframe (same-origin), so the effects cover the whole screen and keep looping after Streamlit reruns. It pauses in background tabs.
-- **One outside resource:** the `canvas-confetti` library (v1.9.3), which the viewer's browser loads from the jsDelivr CDN.
-- **Tests:** `tests/test_app.py` checks that the toggle starts off, the level slider is hidden until it's on, every level runs without errors, the toast appears, and switching off stops the party. The browser-side animation itself is checked by eye.
+- **Headline banner** under the title: the one-sentence hook and four numbers (clearance then vs now, uncleared murders since 1965, the city-vs-FBI reporting gap, missing victim demographics).
+- **Findings tab (first tab):** "If Dallas tracked these things differently, the homicide rate would be easier to lower." Six recommendations, each tied to a gap we found, in association-only language, plus how the dashboard can be used and room for further research.
+- **Every number on the banner and Findings tab is read from a committed file** in `reports/` by `src/findings.py` (`python -m src.findings` prints them). Nothing is typed in by hand.
+- **Real estate What-If (unique data):** "Dallas got richer. Solving murders didn't keep up." From 1990 to 2024, Dallas-area home values grew 4.4x while clearance fell from 70% to 46%. A slider holds the clearance rate at any year's level and shows how many more murders would have been cleared since (1990's rate: 620 more, 1991-2025). Home prices are labeled as context, not a cause. Rebuild with `python -m src.get_housing` (needs `FRED_API_KEY`); the output `reports/home_prices_vs_clearance.csv` is committed.
+- **Theme:** "evidence board" palette: charcoal banner, manila-folder tabs, case-file red accent (`.streamlit/config.toml` plus CSS in `src/app.py`). Tabs are pill buttons.
 
 ## Week 15: Go Live
 
