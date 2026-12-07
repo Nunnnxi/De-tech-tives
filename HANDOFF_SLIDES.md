@@ -19,9 +19,19 @@ If you're an AI assistant reading this: this file is the full context. Read it, 
 | Unemployment (factor) writeup | `reports/factor_writeup.md` |
 | Model writeup | `reports/model_notes.md` |
 | Professor's week 16 instructions | `claudefiles/md/wk16_supplement_closing_the_case.md` and `claudefiles/pptxs/16-ITSS-OPRE3312-Closing_The_Case_Finals.pptx` |
-| Course slide style to match | `claudefiles/pptxs/` |
+| **Slide template (use this)** | **Canva: https://www.canva.com/templates/EAHE6_GopSc/** |
 
 The dashboard is called **"Closing the Gap"**. It's styled like a case file ("evidence board" colors): charcoal `#2B2B2B`, manila tan `#F3E9D2`, case-file red `#C0392B`, highlighter yellow `#E8C547`. Use the same colors in the slides so the deck and the site match.
+
+### The slide template
+**Build the deck in this Canva template: https://www.canva.com/templates/EAHE6_GopSc/**
+- Open the link, click **"Customize this template"** (a free Canva account works), and build the slides there.
+- Keep the template's layouts and fonts. If it lets you change colors, swap in the palette above so it matches the website; if not, keep the template's colors.
+- When it's done: **Share → Download → PDF** (as a backup) and **PowerPoint** if the professor wants a .pptx. Also share a **view link** with the squad.
+- AI helpers can't edit Canva directly. Claude's job is to write the text for each slide (titles, the one big number, a short line, the source file, speaker notes) for the teammate to paste into the template.
+
+### Website light / dark mode
+The dashboard keeps Streamlit's theme switch: **⋮ menu (top right) → Settings → Light, Dark, or "Use system setting"** (the default, which follows the visitor's device). The red accent is set for both modes in `.streamlit/config.toml`. If you take screenshots for slides, choose one mode and use it for every screenshot so they match the template.
 
 ## 2. What the professor asked for (both lists)
 
@@ -163,7 +173,7 @@ These problems and fixes are on the Methodology tab:
 11. **How the dashboard can be used + further research:** from the Findings tab.
 12. **Thank you / questions:** the live URL and repo link.
 
-Keep text short on every slide; the presenter talks, and the slide shows one idea. Put the source file under each number in small text (for example, "Source: reports/dallas_series.csv").
+Build it in the Canva template above. Keep text short on every slide; the presenter talks, and the slide shows one idea. Put the source file under each number in small text (for example, "Source: reports/dallas_series.csv").
 
 ## 11. Rules (for people and for AI helpers)
 

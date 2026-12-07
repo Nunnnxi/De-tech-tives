@@ -1,8 +1,15 @@
 # Closing the Gap: dashboard theme. Streamlit reads this automatically when
 # `streamlit run src/app.py` is started from the repo root.
+#
+# The accent color is set separately for light and dark mode, so visitors keep
+# Streamlit's theme choice (menu at the top right, then Settings): Light, Dark,
+# or "Use system setting" (the default, which follows their device).
 
-[theme]
-# Amber accent: the same orange as the "open / no arrest" dots on the map.
+[theme.light]
+# Case-file red ("evidence board" palette).
+primaryColor = "#C0392B"
+
+[theme.dark]
 primaryColor = "#C0392B"
 
 [browser]

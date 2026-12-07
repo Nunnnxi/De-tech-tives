@@ -239,7 +239,7 @@ Run from the repo root. Windows: `.venv\Scripts\streamlit run src\app.py`.
 - **Findings tab (first tab):** "If Dallas tracked these things differently, the homicide rate would be easier to lower." Six recommendations, each tied to a gap we found, in association-only language, plus how the dashboard can be used and room for further research.
 - **Every number on the banner and Findings tab is read from a committed file** in `reports/` by `src/findings.py` (`python -m src.findings` prints them). Nothing is typed in by hand.
 - **Real estate What-If (unique data):** "Dallas got richer. Solving murders didn't keep up." From 1990 to 2024, Dallas-area home values grew 4.4x while clearance fell from 70% to 46%. A slider holds the clearance rate at any year's level and shows how many more murders would have been cleared since (1990's rate: 620 more, 1991-2025). Home prices are labeled as context, not a cause. Rebuild with `python -m src.get_housing` (needs `FRED_API_KEY`); the output `reports/home_prices_vs_clearance.csv` is committed.
-- **Theme:** "evidence board" palette: charcoal banner, manila-folder tabs, case-file red accent (`.streamlit/config.toml` plus CSS in `src/app.py`). Tabs are pill buttons.
+- **Theme:** "evidence board" palette: charcoal banner, manila-folder tabs, case-file red accent (`.streamlit/config.toml` plus CSS in `src/app.py`). Tabs are pill buttons. The red accent is set for both light and dark mode, so visitors keep the Light / Dark / "Use system setting" choice in the ⋮ menu → Settings.
 
 ## Week 15: Go Live
 

@@ -1,6 +1,6 @@
 # De-tech-tives: notes for Claude
 
-**Working on the final presentation slides?** Read `HANDOFF_SLIDES.md` first. It has the full project context, every number to use (and the file it comes from), the professor's requirements, a slide outline and the rules.
+**Working on the final presentation slides?** Read `HANDOFF_SLIDES.md` first. The deck is built in this Canva template: https://www.canva.com/templates/EAHE6_GopSc/ (you write the slide text; the teammate pastes it into Canva). It has the full project context, every number to use (and the file it comes from), the professor's requirements, a slide outline and the rules.
 
 Project rules (always):
 - Aggregate analysis only. Never include victim names.
