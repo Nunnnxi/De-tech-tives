@@ -46,9 +46,8 @@ ZOOM = 11
 # Esri's World Light Gray Canvas is a similar light-gray basemap that needs
 # no key, and folium adds its attribution automatically.
 TILES = "Esri.WorldGrayCanvas"
-# Optional background: OpenStreetMap (colored streets and parks), picked from
-# the layer button in the top-right corner. Light gray is the default so the
-# colored dots stand out.
+# Default background: OpenStreetMap (colored streets and parks). The light
+# gray canvas stays available from the layer box in the top-right corner.
 STREET_TILES = "OpenStreetMap"
 
 ORANGE = "#E67E22"  # open / no arrest
@@ -146,8 +145,8 @@ def add_legend(m, title, rows, note=None):
 def new_map():
     """Create an empty base map centered on Dallas, with a street / gray background switch."""
     m = folium.Map(location=CENTER, zoom_start=ZOOM, tiles=None)
-    folium.TileLayer(TILES, name="Light gray").add_to(m)          # shown first
-    folium.TileLayer(STREET_TILES, name="Street map", show=False).add_to(m)
+    folium.TileLayer(STREET_TILES, name="Street map").add_to(m)          # shown first
+    folium.TileLayer(TILES, name="Light gray", show=False).add_to(m)
     return m
 
 
