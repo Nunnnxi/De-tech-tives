@@ -47,10 +47,14 @@ Files: `reports/model_scores.csv`, `reports/feature_importances.csv` (tree), `re
 - **Recent cases have had less time to be solved.** We kept year as a feature. The unsolved rate does not climb steadily in recent years (2025: 38%, 2026 so far: 51%), but a 2026 case and a 2015 case are not equally "finished."
 - **The city feed is about half the FBI count** (Week 11), so these 1,153 cases are not all Dallas murders. If the missing cases differ systematically, the model would not see it.
 
-## Cross-examination
+## Anticipated cross-examination
 
-*To fill in after class.*
+The Week 13 cross-examination between squads did not take place in our class, so nothing below was said to us by another squad. These are the two attacks we expect our Week 12 unemployment finding to be most open to, using the supplement's list of legal attacks, with our responses. Numbers: `reports/factor_results.csv` and `reports/factor_side_checks.csv`.
 
-The two strongest attacks received in cross-examination were: ____ and ____.
+**Attack 1: "Your factor is really a proxy for time."** Clearance fell for decades, and unemployment happened to drift slightly lower over the same years, so any line between them could just be two trends sharing a calendar.
 
-Our responses: ____.
+*Our response:* we agree, and our writeup says so. Clearance is strongly correlated with the calendar year (r = -0.65), unemployment only weakly (r = -0.19), and the slope came out positive, the opposite of our hypothesis. The primary model is not significant (p = 0.10, R² = 0.08), and the lag-1 model only just crosses p < 0.05 (p = 0.048, confidence interval touching zero, correlated yearly errors). We report an association only and did not support our hypothesis. Adding a time-trend control is the first follow-up we recommend.
+
+**Attack 2: "An unnamed confounder: detective staffing."** Fewer detectives or heavier caseloads could lower clearance on their own, whatever the economy is doing.
+
+*Our response:* this is plausible, and we cannot test it, because Dallas does not publish homicide-unit staffing or caseload per detective in any of our sources. Murder volume, the closest proxy we have, barely moves with unemployment (r = 0.13). That gap is why tracking investigator staffing and caseload is one of the recommendations on the dashboard's Findings tab.

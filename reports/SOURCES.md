@@ -49,7 +49,7 @@ Every number in `reports/` is produced by a script in `src/`. No CSV here is han
 | `model_scores.csv` | `src/predict.py` | Week 13: train / test accuracy per model, majority baseline, test minus baseline |
 | `logistic_coefficients.csv` | `src/predict.py` | Week 13: standardized logistic coefficients, + = more likely unsolved |
 | `model_data_checks.csv` | `src/predict.py` | Week 13: row counts, target rule, and the WaPo Dallas "Unknown" demographics check |
-| `model_notes.md` | hand-written from the files above | Week 13: three "associated with" sentences, limitations, cross-examination |
+| `model_notes.md` | hand-written from the files above | Week 13: three "associated with" sentences, limitations, anticipated cross-examination (the class session did not take place) |
 | `factor_merged.csv` | `src/factor.py` | Week 12: year, reported, cleared, clearance, unemployment, unemployment_lag1 (1990-2025), the exact data the models used |
 | `factor_results.csv` | `src/factor.py` | Week 12: coef, p_value, 95% CI, r_squared, n and years for the two pre-registered models |
 | `factor_side_checks.csv` | `src/factor.py` | Week 12 descriptive checks (not models): correlations, means by decade, high- vs low-unemployment years. Backs the writeup's confounders and side notes. |

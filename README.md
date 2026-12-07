@@ -200,7 +200,7 @@ The hypothesis is not supported: both slopes are positive, the opposite of what 
 | Decision tree (depth 4) | 0.571 | 0.550 | 0.526 |
 | Neural network | 0.969 | 0.522 | 0.526 |
 
-None beats the baseline by more than the margin of error (about 2.9 points on 289 test cases). The three "associated with" sentences, limitations and the cross-examination responses are in `reports/model_notes.md`.
+None beats the baseline by more than the margin of error (about 2.9 points on 289 test cases). The three "associated with" sentences, limitations and the anticipated cross-examination (the class session did not take place) are in `reports/model_notes.md`.
 
 ## Week 14: The Dashboard, "Closing the Gap"
 
