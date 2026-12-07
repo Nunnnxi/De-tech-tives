@@ -31,8 +31,7 @@ def test_app_runs_without_errors(app):
 
 def test_title_and_five_tabs(app):
     assert app.title[0].value == "Closing the Gap"
-    labels = [t.label.split(" ", 1)[1] for t in app.tabs]   # drop the icon
-    assert labels == ["Findings", "Series", "Map", "What-If", "Model", "Methodology", "Sources"]
+    assert [t.label for t in app.tabs] == ["Findings", "Series", "Map", "What-If", "Model", "Methodology", "Sources"]
 
 
 def test_findings_numbers_come_from_reports(app):

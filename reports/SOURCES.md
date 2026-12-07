@@ -57,6 +57,6 @@ Every number in `reports/` is produced by a script in `src/`. No CSV here is han
 | `dallas_city_vs_fbi.csv` | `src/queries.py` | Week 11 reporting gap: year, city_murders (city feed), fbi_reported (MRD), city_share_of_fbi, note. 2014-2025; 2014 city and 2025 FBI are partial. |
 | `dallas_map.png` | `src/map_screenshot.py` | headless-Chrome screenshot of `dallas_map.html` for the README (stretch) |
 
-Map basemap: Esri World Light Gray Canvas (Tiles © Esri; Esri, DeLorme, NAVTEQ). The lab specified CARTO Positron, but CARTO now requires an API key.
+Map basemaps: Esri World Light Gray Canvas (default; Tiles © Esri; Esri, DeLorme, NAVTEQ) and OpenStreetMap (© OpenStreetMap contributors), switchable with the layer button. The lab specified CARTO Positron, but CARTO now requires an API key.
 
 All outputs are aggregate counts. No victim names or victim-level records are published.

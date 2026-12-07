@@ -46,6 +46,10 @@ ZOOM = 11
 # Esri's World Light Gray Canvas is a similar light-gray basemap that needs
 # no key, and folium adds its attribution automatically.
 TILES = "Esri.WorldGrayCanvas"
+# Optional background: OpenStreetMap (colored streets and parks), picked from
+# the layer button in the top-right corner. Light gray is the default so the
+# colored dots stand out.
+STREET_TILES = "OpenStreetMap"
 
 ORANGE = "#E67E22"  # open / no arrest
 GREEN = "#1E8449"   # closed by arrest
@@ -140,8 +144,11 @@ def add_legend(m, title, rows, note=None):
 
 
 def new_map():
-    """Create an empty base map centered on Dallas."""
-    return folium.Map(location=CENTER, zoom_start=ZOOM, tiles=TILES)
+    """Create an empty base map centered on Dallas, with a street / gray background switch."""
+    m = folium.Map(location=CENTER, zoom_start=ZOOM, tiles=None)
+    folium.TileLayer(TILES, name="Light gray").add_to(m)          # shown first
+    folium.TileLayer(STREET_TILES, name="Street map", show=False).add_to(m)
+    return m
 
 
 def add_dot(m, lat, lon, color):
@@ -182,6 +189,7 @@ def disposition_map(cases):
     ])
 
     REPORTS_DIR.mkdir(exist_ok=True)
+    folium.LayerControl(collapsed=False).add_to(m)
     m.save(str(MAP_PATH))
     print(f"wrote {MAP_PATH}")
     return n_markers
@@ -315,6 +323,7 @@ def age_map(cases):
         print("NOTE: every Dallas record has victim_age = Unknown; the age map is all gray.")
 
     add_legend(m, "Dallas homicides 2007-2017 by victim age", rows, note)
+    folium.LayerControl(collapsed=False).add_to(m)
     m.save(str(AGE_MAP_PATH))
     print(f"wrote {AGE_MAP_PATH}")
 

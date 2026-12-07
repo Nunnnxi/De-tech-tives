@@ -196,34 +196,32 @@ def read_text(path):
 # Fixed dark colors so it looks the same in light and dark mode.
 BANNER_CSS = """
 <style>
-.ctg-banner { background: linear-gradient(135deg, #14213D 0%, #1F3A5F 100%); color: #F5F5F5;
-  border-left: 6px solid #E07A1F; border-radius: 12px; padding: 18px 22px; margin: 4px 0 18px 0; }
+.ctg-banner { background: linear-gradient(135deg, #2B2B2B 0%, #3A3631 100%); color: #F3E9D2;
+  border-left: 6px solid #C0392B; border-radius: 12px; padding: 18px 22px; margin: 4px 0 18px 0; }
 .ctg-banner .lede { font-size: 1.15rem; margin: 0 0 14px 0; line-height: 1.45; }
-.ctg-banner .lede b { color: #FFB25B; }
+.ctg-banner .lede b { color: #E8C547; }
 .ctg-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 .ctg-stat { background: rgba(255,255,255,.07); border-radius: 10px; padding: 10px 14px; }
-.ctg-stat .num { font-size: 1.7rem; font-weight: 700; color: #FFB25B; line-height: 1.1; }
-.ctg-stat .lbl { font-size: .85rem; color: #D9DEE7; margin-top: 4px; }
+.ctg-stat .num { font-size: 1.7rem; font-weight: 700; color: #E8C547; line-height: 1.1; }
+.ctg-stat .lbl { font-size: .85rem; color: #E6DCC3; margin-top: 4px; }
 </style>
 """
 
 
 # ---------------------------------------------------------------- Pill tabs
-# Restyles Streamlit's tabs as rounded buttons; the selected one fills orange.
+# Restyles Streamlit's tabs as manila-folder pills; the selected one fills case-file red.
 TAB_NAMES = ["Findings", "Series", "Map", "What-If", "Model", "Methodology", "Sources"]
-TAB_ICONS = {"Findings": "🔎", "Series": "📈", "Map": "🗺️", "What-If": "🔀",
-             "Model": "🤖", "Methodology": "🧹", "Sources": "📚"}
 TABS_CSS = """
 <style>
 .stTabs [data-baseweb="tab-list"] { gap: 8px; flex-wrap: wrap; border-bottom: none; padding-bottom: 6px; }
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none; }
-.stTabs [data-baseweb="tab"] { height: auto; padding: 8px 18px; border-radius: 999px;
-  background: rgba(128,128,128,.12); border: 1px solid rgba(128,128,128,.25);
+.stTabs [data-baseweb="tab"] { height: auto; padding: 10px 30px; border-radius: 999px;
+  background: #F3E9D2; border: 1px solid #D9C9A3;
   transition: background .15s, transform .15s; }
-.stTabs [data-baseweb="tab"] p { font-size: 1rem; font-weight: 600; }
-.stTabs [data-baseweb="tab"]:hover { background: rgba(224,122,31,.18); transform: translateY(-1px); }
-.stTabs [aria-selected="true"] { background: #E07A1F; border-color: #E07A1F;
-  box-shadow: 0 2px 8px rgba(224,122,31,.35); }
+.stTabs [data-baseweb="tab"] p { font-size: 1rem; font-weight: 600; color: #2B2B2B; }
+.stTabs [data-baseweb="tab"]:hover { background: #EAD9B0; transform: translateY(-1px); }
+.stTabs [aria-selected="true"] { background: #C0392B; border-color: #C0392B;
+  box-shadow: 0 2px 8px rgba(192,57,43,.35); }
 .stTabs [aria-selected="true"] p { color: #FFFFFF; }
 </style>
 """
@@ -267,7 +265,7 @@ if K:
 
 st.markdown(TABS_CSS, unsafe_allow_html=True)
 tab_findings, tab_series, tab_map, tab_whatif, tab_model, tab_method, tab_sources = st.tabs(
-    [f"{TAB_ICONS[name]} {name}" for name in TAB_NAMES])
+    TAB_NAMES)
 
 # ---------------------------------------------------------------- Findings
 with tab_findings:
@@ -421,7 +419,7 @@ with tab_whatif:
         chart = h.rename(columns={"home_index_1990": "Home values",
                                   "clearance_index_1990": "Murders cleared (%)"})
         st.line_chart(chart, x="year", y=["Home values", "Murders cleared (%)"],
-                      x_label="Year", y_label="Index, 1990 = 100", color=["#1F3A5F", "#E07A1F"])
+                      x_label="Year", y_label="Index, 1990 = 100", color=["#8C7853", "#C0392B"])
         st.caption("Both lines are rescaled so 1990 = 100. Home values: FHFA All-Transactions House Price "
                    "Index, Dallas-Plano-Irving (via FRED), yearly average of four quarters. Clearance: FBI "
                    "definition (arrest or exceptional). 2025 is still being reported to the FBI.")
