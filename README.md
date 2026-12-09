@@ -54,6 +54,43 @@ Murders peaked in 1991 (500). 2018 is the record-low clearance year (39.9%), and
 
 **6. The published case details can't predict which murders stay unsolved (Week 13).** Three models trained on the city feed (weapon, premise, location, division, date, complainant sex and race) reach a test accuracy of 0.52-0.55 against a 0.526 "always guess solved" baseline, a gain within the margin of error. The strongest national predictors (victim-offender relationship, circumstances) aren't published for Dallas. The Washington Post file couldn't be used at all: victim age, sex and race are "Unknown" for every Dallas case. See `reports/model_notes.md`.
 
+## Methodology
+
+Full source notes and every file in `reports/`: [`reports/SOURCES.md`](reports/SOURCES.md).
+
+### Sources
+- FBI Uniform Crime Report homicide and clearance counts, 1965-2025, via the Murder Accountability Project (UCR65_25, murderdata.org, accessed 2026-11-04). Agency filter: ORI `TXDPD00`. Built by `src/get_data.py` and `src/series.py`.
+- Washington Post Unsolved Homicide Database, Dallas subset, 2007-early 2017 (1,567 cases), github.com/washingtonpost/data-homicides, published 2018, CC BY-NC-SA 4.0 (no access date was recorded). Victim name columns are dropped before saving.
+- City of Dallas OpenData, Police Incidents (`qv6i-rri7`), murders June 2014-present, fetched 2026-11-11 with the filter `offincident like '%MURDER%' OR offincident = 'HOMICIDE'` and a per-user app token. The feed is refreshed daily, so a new fetch gives slightly different recent counts. `reports/dallas_open_share_by_complainant.csv` comes from a fetch on 2026-12-08.
+- FRED (Federal Reserve Bank of St. Louis), DFW unemployment rate, series `LAUMT481910000000003A` (BLS LAUS), annual, not seasonally adjusted, downloaded 2026-11-18. Used for the Week 12 factor analysis.
+- FRED, FHFA All-Transactions House Price Index, Dallas-Plano-Irving, series `ATNHPIUS19124Q`, downloaded 2026-12-07. Used for the real estate What-If (context only).
+
+### Definitions
+- FBI "cleared": arrest OR exceptional clearance, counted in the year the clearance happens (so a year can exceed 100%). Used in the Series tab, `dallas_series.csv` and the factor analysis.
+- WaPo "closed by arrest": arrest only. Used in the Map tab; "closed without arrest" is shown separately in gray.
+- City feed "unsolved": `status` is Open or Suspended. Used in the Model tab and `dallas_open_share_by_complainant.csv`.
+- The three are not interchangeable. Where more than one appears, the label says which.
+
+### Known gaps
+- 2025 is a partial year in the FBI series. The city feed starts 2014-06-01, so 2014 is partial there.
+- The city's public incident feed shows 51.5% of the murders reported to the FBI for 2015-2024. Candidate explanations: privacy filtering, later reclassification from another offense, the feed being a research copy rather than the system of record. We tested one row per incident vs per victim: the feed has more rows than distinct case numbers, so that doesn't explain it. We could not test the others. Full audit and suspicious-year register (2017 jump to 79.6%, 2018 record low of 39.9%, the 2018 drop in city feed coverage): [`reports/reporting_gap.md`](reports/reporting_gap.md).
+- City feed numbers (the model scores and the city murder counts, including 2025) are as of the 2026-11-11 fetch. The feed updates daily, so a newer fetch gives slightly different counts. The committed files in `reports/` are the record. (The demographics table is the one exception: it comes from a 2026-12-08 fetch.)
+- WaPo coverage ends early 2017; 2017 has 45 cases.
+- WaPo victim age, sex and race are "Unknown" for 100% of Dallas cases. The only demographic breakdown is the city feed's *complainant* sex and race (usually, but not always, the victim): [`reports/dallas_open_share_by_complainant.csv`](reports/dallas_open_share_by_complainant.csv), built by `src/demographics.py`. Differences there are associations, not causes.
+- Rows quarantined: `src/fetch_city.py` copies rows with a service year outside 2014-this year into a `quarantine` table instead of deleting them. For the model, 1,153 of 1,168 city rows were used; the rest had no map location or month (`reports/model_data_checks.csv`).
+- Not published anywhere we could find: detective staffing, caseload, victim-offender relationship, circumstances.
+
+### Reproduce (Mac/Linux)
+    python3 -m venv .venv && source .venv/bin/activate
+    pip install -r requirements.txt
+    cp .env.example .env   # add your own DALLAS_APP_TOKEN and FRED_API_KEY
+    python -m src.get_data && python -m src.series && python -m src.series_stretch && python -m src.charts
+    python -m src.casemap && python -m src.fetch_city && python -m src.queries
+    python -m src.get_fred && python -m src.factor && python -m src.get_housing
+    python -m src.predict && python -m src.demographics
+    python -m pytest
+    streamlit run src/app.py
+
 ## Setup
 
 ```
@@ -258,6 +295,12 @@ Run from the repo root. Windows: `.venv\Scripts\streamlit run src\app.py`.
 The app reads only the committed `reports/`, so the server needs no API keys. On the server we rebuilt `data/` and `reports/` with `get_data`, `series`, `charts` and `casemap`. Every CSV matched the committed files exactly. The map HTML differed only in Folium's random element IDs, and the PNGs differed only in font rendering.
 
 Checked: loads from a phone on cellular and from another state, and comes back by itself after `sudo reboot`.
+
+The live site on a phone:
+
+<img src="reports/live_phone.png" alt="Closing the Gap dashboard on a phone, showing the headline banner" width="300">
+
+
 
 ### Getting access (each detective)
 
