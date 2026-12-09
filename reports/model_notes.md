@@ -7,6 +7,7 @@
 ## Data and target
 
 - **Source:** `data/case.db`, the City of Dallas OpenData police incidents feed, murders June 2014 to now (built by `src/fetch_city.py`). 1,168 incident records; 1,153 modeled after dropping 15 with no map location.
+- **Data as of:** every number in these notes comes from the city feed fetched on 2026-11-11. The feed updates daily (new cases, and status changes on old ones), so a newer fetch gives slightly different counts and scores. The committed files in `reports/` are the record.
 - **Target, exact rule:** *unsolved* = the city's `status` is **Open** or **Suspended**. *Solved* = **Clear by Arrest**, **Clear by Exceptional Arrest** or **Closed/Cleared**. 48.0% of modeled cases are unsolved.
   - This follows the FBI-style definition (arrest **or** exceptional clearance counts as solved), not the Washington Post's arrest-only definition.
   - `status` and `ucr_disp` are the answer, so neither is used as a feature.

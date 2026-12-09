@@ -9,7 +9,7 @@ Week 16 deliverable "The Reporting-Gap Audit." Every number below is copied from
 
 ## 1. Year by year
 
-Source: `reports/dallas_city_vs_fbi.csv` (built by `src/queries.py`).
+Source: `reports/dallas_city_vs_fbi.csv` (built by `src/queries.py`). City feed counts are as of the 2026-11-11 fetch. The feed updates daily, so a newer fetch gives slightly different counts, mostly for the latest year (2025).
 
 | Year | City feed murders | FBI reported | City share of FBI | Note |
 |---|---|---|---|---|
