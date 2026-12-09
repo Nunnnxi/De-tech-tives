@@ -56,6 +56,7 @@ Every number in `reports/` is produced by a script in `src/`. No CSV here is han
 | `factor_side_checks.csv` | `src/factor.py` | Week 12 descriptive checks (not models): correlations, means by decade, high- vs low-unemployment years. Backs the writeup's confounders and side notes. |
 | `factor_writeup.md` | hand-written from `factor_results.csv` | Week 12 hypothesis, result, two confounders, verdict |
 | `dallas_city_vs_fbi.csv` | `src/queries.py` | Week 11 reporting gap: year, city_murders (city feed), fbi_reported (MRD), city_share_of_fbi, note. 2014-2025; 2014 city and 2025 FBI are partial. |
+| `reporting_gap.md` | hand-written from `dallas_city_vs_fbi.csv`, `dallas_series.csv`, `dallas_fbi_vs_wapo.csv` | Week 16 reporting-gap audit: year-by-year city feed vs FBI table, suspicious-year register (2017, 2018, partial 2014/2025), candidate explanations, what we tested and could not test |
 | `dallas_map.png` | `src/map_screenshot.py` | headless-Chrome screenshot of `dallas_map.html` for the README (stretch) |
 
 Map basemaps: OpenStreetMap (default; © OpenStreetMap contributors) and Esri World Light Gray Canvas (Tiles © Esri; Esri, DeLorme, NAVTEQ), switchable with the layer button. The lab specified CARTO Positron, but CARTO now requires an API key.
