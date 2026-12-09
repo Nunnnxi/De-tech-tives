@@ -15,7 +15,7 @@ Every number in `reports/` is produced by a script in `src/`. No CSV here is han
 3. **City of Dallas OpenData**, Police Incidents (Dallas Police Department RMS), resource `qv6i-rri7`, dallasopendata.com, fetched 2026-11-11 with a per-user app token.
    Raw API response cached as `data/raw_incidents.json`, loaded into `data/case.db` by `src/fetch_city.py`. Covers June 1, 2014 to now, refreshed daily, so counts for recent years change.
    The portal calls it "published for research" and says rows are filtered for privacy; the DPD Crime Analytics Dashboard is the authoritative source.
-   Used for: `dallas_city_vs_fbi.csv`.
+   Used for: `dallas_city_vs_fbi.csv`, the Week 13 model files, `dallas_open_share_by_complainant.csv`.
 
 4. **FRED, Federal Reserve Bank of St. Louis**, series `LAUMT481910000000003A`: unemployment rate, Dallas-Fort Worth-Arlington metro area, annual, not seasonally adjusted. Original source: U.S. Bureau of Labor Statistics, Local Area Unemployment Statistics. https://fred.stlouisfed.org/series/LAUMT481910000000003A, downloaded 2026-11-18 with a per-user API key.
    Raw API response cached as `data/fred_dfw_unemployment.json`; yearly table `data/dfw_unemployment.csv` (1990-2025) built by `src/get_fred.py`.
@@ -49,6 +49,7 @@ Every number in `reports/` is produced by a script in `src/`. No CSV here is han
 | `model_scores.csv` | `src/predict.py` | Week 13: train / test accuracy per model, majority baseline, test minus baseline |
 | `logistic_coefficients.csv` | `src/predict.py` | Week 13: standardized logistic coefficients, + = more likely unsolved |
 | `model_data_checks.csv` | `src/predict.py` | Week 13: row counts, target rule, and the WaPo Dallas "Unknown" demographics check |
+| `dallas_open_share_by_complainant.csv` | `src/demographics.py` | City feed murders with a known status: count, number and share left open (status Open or Suspended, the `src/predict.py` rule), share of all cases, difference from the overall open share and an approximate 95% margin of error, by complainant sex and by complainant race. Categories under 20 rows are grouped as "Other (rare)". The complainant is usually, but not always, the victim. The Washington Post can't be used for this because its Dallas demographics are 100% "Unknown". Differences are associations, not causes. Counts move slightly as the live feed updates. |
 | `model_notes.md` | hand-written from the files above | Week 13: three "associated with" sentences, limitations, anticipated cross-examination (the class session did not take place) |
 | `factor_merged.csv` | `src/factor.py` | Week 12: year, reported, cleared, clearance, unemployment, unemployment_lag1 (1990-2025), the exact data the models used |
 | `factor_results.csv` | `src/factor.py` | Week 12: coef, p_value, 95% CI, r_squared, n and years for the two pre-registered models |
